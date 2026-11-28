@@ -1,0 +1,132 @@
+name: Diagnóstico Play Protect - AquaProFish
+
+on:
+  push:
+    branches:
+      - diagnostico/play-protect-capacitor743-sem-capgo
+
+permissions:
+  contents: read
+
+jobs:
+  build-diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build:android
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Configure Android SDK to match Dinheiro Fácil
+        run: |
+          if [ -f android/variables.gradle ]; then
+            sed -i -E 's/(compileSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\136/' android/variables.gradle
+            sed -i -E 's/(targetSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\136/' android/variables.gradle
+            sed -i -E 's/(minSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\124/' android/variables.gradle
+          fi
+          grep -R -n -E 'compileSdkVersion|targetSdkVersion|minSdkVersion' android/variables.gradle || true
+
+      - name: Generate official app icons
+        run: |
+          npm install --no-save sharp @capacitor/assets
+          mkdir -p assets
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import fs from 'node:fs/promises';
+          const logo = Buffer.from(await fs.readFile('public/aquaprofish-logo.svg'));
+          const icon = await sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#071a2b' } })
+            .composite([{ input: await sharp(logo).resize(820, 692, { fit: 'contain' }).png().toBuffer(), gravity: 'centre' }])
+            .png().toBuffer();
+          await sharp(icon).png().toFile('assets/icon.png');
+          await sharp(icon).png().toFile('assets/icon-only.png');
+          await sharp({ create: { width: 2732, height: 2732, channels: 4, background: '#071a2b' } })
+            .composite([{ input: await sharp(logo).resize(1900, 1603, { fit: 'contain' }).png().toBuffer(), gravity: 'centre' }])
+            .png().toFile('assets/splash.png');
+          NODE
+          npx capacitor-assets generate --android
+
+      - name: Set diagnostic version
+        run: |
+          sed -i -E 's/versionCode [0-9]+/versionCode '"$((80000 + GITHUB_RUN_NUMBER))"'/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "2.0.2-diagnostic"/' android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Sync Android project
+        run: npx cap sync android
+
+      - name: Configure permanent AquaProFish signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/aquaprofish-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file("aquaprofish-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs" not in s:
+              s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
+          pos = s.find("    buildTypes {")
+          idx = s.find("        release {", pos)
+          if idx < 0:
+              raise SystemExit("Bloco release não encontrado")
+          end = idx + len("        release {")
+          if "signingConfig signingConfigs.release" not in s[idx:idx+300]:
+              s = s[:end] + "\n            signingConfig signingConfigs.release" + s[end:]
+          p.write_text(s)
+          PY
+
+      - name: Build signed diagnostic APK
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
+          "$APKSIGNER" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AquaProFish-Diagnostico-PlayProtect
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
