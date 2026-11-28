@@ -1,0 +1,130 @@
+name: Diagnóstico Play Protect AquaProFish
+
+on:
+  push:
+    branches: ["diagnostico/play-protect-2026-11"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-release-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm install
+      - name: Build web app
+        run: npm run build:android
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Configure Android SDK versions
+        run: |
+          if [ -f android/variables.gradle ]; then
+            sed -i -E 's/(compileSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\135/' android/variables.gradle
+            sed -i -E 's/(minSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\124/' android/variables.gradle
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/(compileSdk[[:space:]]+)[0-9]+/\135/' android/app/build.gradle
+            sed -i -E 's/(minSdk[[:space:]]+)[0-9]+/\124/' android/app/build.gradle
+          fi
+      - name: Sync native plugins
+        run: npx cap sync android
+      - name: Configure the existing permanent release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/aquaprofish-release.jks
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          if (!gradle.includes('signingConfigs')) {
+            const marker = /    buildTypes\\s*\\{/;
+            if (!marker.test(gradle)) throw new Error('Android buildTypes block not found');
+            const signing = `    signingConfigs {
+                  release {
+                      storeFile file("aquaprofish-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+
+          `;
+            gradle = gradle.replace(marker, signing + '    buildTypes {');
+          }
+          const releaseBlock = /(    buildTypes\\s*\\{\\s*release\\s*\\{)/;
+          if (!releaseBlock.test(gradle)) throw new Error('Android release build type not found');
+          if (!/release\\s*\\{[^}]*signingConfig\\s+signingConfigs\\.release/s.test(gradle)) {
+            gradle = gradle.replace(releaseBlock, '$1\\n            signingConfig signingConfigs.release');
+          }
+          fs.writeFileSync(path, gradle);
+          NODE
+      - name: Build signed APK and inspect final merged package
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          mkdir -p ../play-protect-diagnostic
+          {
+            echo "AquaProFish Play Protect diagnostic"
+            echo "Generated UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Commit: $GITHUB_SHA"
+            echo
+            echo "=== APK SHA-256 ==="
+            sha256sum "$APK"
+            echo
+            echo "=== APK signature certificate ==="
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+            "$APKSIGNER" verify --verbose --print-certs "$APK"
+            echo
+            echo "=== Final merged manifest ==="
+            APKANALYZER="$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/tools" -type f -name apkanalyzer 2>/dev/null | head -n 1)"
+            if [ -z "$APKANALYZER" ]; then APKANALYZER="$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)"; fi
+            "$APKANALYZER" manifest print "$APK"
+            echo
+            echo "=== Declared permissions ==="
+            "$APKANALYZER" manifest permissions "$APK"
+            echo
+            echo "=== APK package metadata ==="
+            "$APKANALYZER" manifest application-id "$APK"
+            "$APKANALYZER" manifest version-name "$APK"
+            "$APKANALYZER" manifest version-code "$APK"
+            "$APKANALYZER" manifest min-sdk "$APK"
+            "$APKANALYZER" manifest target-sdk "$APK"
+            echo
+            echo "=== APK ZIP integrity ==="
+            unzip -t "$APK" | tail -n 3
+          } | tee ../play-protect-diagnostic/diagnostico.txt
+      - name: Upload diagnostic report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: AquaProFish-PlayProtect-Diagnostic
+          path: play-protect-diagnostic/diagnostico.txt
+          if-no-files-found: error
+          retention-days: 14
