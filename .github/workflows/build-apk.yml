@@ -1,4 +1,4 @@
-name: Build AquaProFish APK
+name: Build AquaProFish APK - comparison
 
 on:
   push:
