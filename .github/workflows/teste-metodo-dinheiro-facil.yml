@@ -35,6 +35,9 @@ jobs:
       - name: Criar projeto Android
         run: npx cap add android
 
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Ajustar SDK Android para API 36 (método Dinheiro Fácil)
         run: |
           yes | sdkmanager --licenses || true
