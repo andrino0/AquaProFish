@@ -108,14 +108,14 @@ jobs:
               }
           """
           if "signingConfigs" not in s:
-              s = s.replace("    buildTypes {", signing + "\\n    buildTypes {", 1)
+              s = s.replace("    buildTypes {", signing + "\n    buildTypes {", 1)
           pos = s.find("    buildTypes {")
           idx = s.find("        release {", pos)
           if idx == -1:
               raise SystemExit("Bloco release não encontrado")
           end = idx + len("        release {")
           if "signingConfig signingConfigs.release" not in s[idx:idx+300]:
-              s = s[:end] + "\\n            signingConfig signingConfigs.release" + s[end:]
+              s = s[:end] + "\n            signingConfig signingConfigs.release" + s[end:]
           p.write_text(s)
           PY
 
