@@ -1,4 +1,4 @@
-name: Build AquaProFish APK
+name: Build AquaProFish APK - Play Protect comparison
 
 on:
   push:
