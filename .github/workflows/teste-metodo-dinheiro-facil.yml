@@ -37,6 +37,8 @@ jobs:
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Ajustar SDK Android para API 36 (método Dinheiro Fácil)
         run: |
