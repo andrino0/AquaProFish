@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
 import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
-import OneSignal from '@onesignal/capacitor-plugin';
 import { supabase } from './lib/supabase.js';
 import {
   Activity, Bell, BookOpen, CalendarDays, Calculator, Check, ChevronRight, Download, Droplets, Egg,
@@ -1452,7 +1451,6 @@ function WaterTrend({ tests, field, label, unit }) {
 
 function App() {
   const [session, setSession] = useState(null);
-  const oneSignalInitPromise = useRef(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -1465,37 +1463,6 @@ function App() {
     });
     return () => subscription.unsubscribe();
   }, []);
-
-  useEffect(() => {
-    if (loading || !Capacitor.isNativePlatform()) return;
-    let active = true;
-
-    async function configurePushNotifications() {
-      try {
-        if (!oneSignalInitPromise.current) {
-          oneSignalInitPromise.current = OneSignal.initialize('4b3f8cd1-c5fb-4406-aaf4-1b7ddeda6c27');
-        }
-        await oneSignalInitPromise.current;
-        if (!active) return;
-
-        if (session?.user?.id) {
-          await OneSignal.login(session.user.id);
-          if (!active) return;
-          const hasPermission = await OneSignal.Notifications.hasPermission();
-          if (!hasPermission) {
-            await OneSignal.Notifications.requestPermission(true);
-          }
-        } else {
-          await OneSignal.logout();
-        }
-      } catch (error) {
-        console.warn('AquaProFish: não foi possível configurar notificações push:', error);
-      }
-    }
-
-    configurePushNotifications();
-    return () => { active = false; };
-  }, [loading, session?.user?.id]);
 
   if (loading) return <main className="auth-screen"><p className="auth-loading">Carregando AquaProFish...</p></main>;
   if (!session) return <Auth />;
