@@ -1,0 +1,32 @@
+name: Validar AquaProFish 2.0.0
+# Executa a compilação do código da branch de desenvolvimento.
+
+on:
+  push:
+    branches:
+      - desenvolvimento/2.0.0
+  workflow_dispatch:
+
+concurrency:
+  group: aquaprofish-2-development-validation
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependências
+        run: npm install
+      - name: Definir versão de desenvolvimento
+        run: echo "VITE_APP_VERSION=2.0.0-dev" >> "$GITHUB_ENV"
+      - name: Validar build web
+        run: npm run build

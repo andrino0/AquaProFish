@@ -166,3 +166,198 @@
 .update-modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:nowrap}
 .update-download-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;padding:10px 12px;font-size:11px}
 .update-modal .secondary-button{padding:10px 12px;font-size:11px;white-space:nowrap}
+
+
+/* AquaProFish 2.0.0 — qualidade da água */
+.water-quality-layout { display: grid; gap: 18px; }
+.water-test-form, .water-test-history { padding: 22px; }
+.water-test-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.water-test-history { display: grid; gap: 14px; }
+.water-test-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 15px 0; border-top: 1px solid var(--border, rgba(130, 160, 180, .18)); }
+.water-test-main { min-width: 0; flex: 1; }
+.water-test-main > strong, .water-test-main > small { display: block; }
+.water-test-main > small { margin-top: 4px; opacity: .7; }
+.water-test-values { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: 13px; }
+.water-test-values span { padding: 6px 9px; border-radius: 8px; background: rgba(90, 170, 190, .09); }
+.water-test-main > p { margin: 10px 0 0; opacity: .8; font-size: 13px; }
+@media (max-width: 720px) {
+  .water-test-form, .water-test-history { padding: 16px; }
+  .water-test-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 420px) { .water-test-fields { grid-template-columns: 1fr; } }
+
+
+.water-trends-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.water-trend-card {
+  padding: 17px;
+  min-width: 0;
+}
+.water-trend-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.water-trend-heading span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.water-trend-card svg {
+  display: block;
+  width: 100%;
+  height: 78px;
+  margin-top: 8px;
+  color: #1697a9;
+  overflow: visible;
+}
+.water-trend-card small {
+  display: block;
+  opacity: .65;
+  font-size: 11px;
+}
+.water-trend-card > p {
+  margin: 20px 0;
+  opacity: .7;
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  .water-trends-grid { grid-template-columns: 1fr; }
+}
+
+
+/* AquaProFish 2.0.0 — agenda inteligente */
+.routine-dashboard { display: grid; gap: 18px; }
+.routine-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.routine-summary-card { padding: 17px 19px; display: flex; align-items: center; gap: 13px; }
+.routine-summary-card > span { font-size: 25px; }
+.routine-summary-card small, .routine-summary-card strong { display: block; }
+.routine-summary-card small { opacity: .7; font-size: 12px; }
+.routine-summary-card strong { margin-top: 3px; font-size: 22px; }
+.routine-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.routine-filter { border: 1px solid var(--border, rgba(130,160,180,.24)); background: transparent; color: inherit; border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.routine-filter.active { background: rgba(22,151,169,.14); border-color: #1697a9; color: inherit; font-weight: 700; }
+.routine-task-wrap { display: flex; align-items: center; gap: 8px; }
+.routine-task-wrap .routine-task { flex: 1; min-width: 0; }
+.routine-task .task-copy { min-width: 0; }
+.routine-task .task-copy small { line-height: 1.5; }
+.routine-task .tag { flex-shrink: 0; }
+@media (max-width: 620px) {
+  .routine-summary-grid { grid-template-columns: 1fr; gap: 9px; }
+  .routine-summary-card { padding: 13px 15px; }
+  .routine-filters { gap: 6px; }
+  .routine-filter { padding: 7px 10px; }
+  .routine-task .tag { display: none; }
+}
+
+
+/* AquaProFish 2.0.0 — reprodução e acompanhamento de alevinos */
+.breeding-layout { display: grid; gap: 18px; }
+.breeding-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.breeding-stat { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.breeding-stat > span { font-size: 25px; }
+.breeding-stat small, .breeding-stat strong { display: block; }
+.breeding-stat small { opacity: .72; font-size: 11px; }
+.breeding-stat strong { margin-top: 3px; font-size: 22px; }
+.breeding-list { display: grid; gap: 14px; }
+.breeding-card { padding: 19px; display: grid; gap: 14px; }
+.breeding-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.breeding-card-head h3 { margin: 5px 0 3px; font-size: 17px; }
+.breeding-card-head p, .breeding-notes, .breeding-parents { margin: 0; opacity: .76; font-size: 12px; }
+.breeding-counts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+.breeding-counts > div { padding: 11px; border: 1px solid var(--border, rgba(130,160,180,.18)); border-radius: 9px; background: rgba(90,170,190,.06); }
+.breeding-counts small, .breeding-counts strong { display: block; }
+.breeding-counts small { opacity: .7; font-size: 10px; }
+.breeding-counts strong { margin-top: 4px; font-size: 19px; }
+.breeding-history-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border, rgba(130,160,180,.18)); }
+.breeding-history-heading .text-button { display: inline-flex; align-items: center; gap: 5px; }
+.fry-observation-list { display: grid; }
+.fry-observation { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border, rgba(130,160,180,.12)); }
+.fry-observation > div { display: grid; gap: 3px; min-width: 0; }
+.fry-observation strong { font-size: 12px; }
+.fry-observation span { font-size: 12px; color: #55cde2; }
+.fry-observation small { font-size: 11px; opacity: .72; overflow-wrap: anywhere; }
+.breeding-empty-history { margin: 0; font-size: 12px; opacity: .68; }
+@media (max-width: 620px) {
+  .breeding-overview { grid-template-columns: 1fr; gap: 9px; }
+  .breeding-stat { padding: 12px 15px; }
+  .breeding-card { padding: 15px; }
+  .breeding-counts { gap: 6px; }
+  .breeding-counts > div { padding: 9px 7px; }
+  .breeding-counts small { font-size: 9px; }
+  .breeding-counts strong { font-size: 17px; }
+}
+
+
+/* AquaProFish 2.0.0 — calculadoras */
+.calculators-layout { display:grid; gap:18px; }
+.calculator-intro { display:flex; align-items:flex-start; gap:12px; padding:15px 17px; border:1px solid var(--border,rgba(130,160,180,.18)); border-radius:12px; background:rgba(70,160,190,.07); }
+.calculator-intro > svg { flex-shrink:0; color:#55cde2; }
+.calculator-intro strong { display:block; font-size:14px; }
+.calculator-intro p { margin:4px 0 0; font-size:12px; opacity:.72; line-height:1.5; }
+.calculator-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; align-items:start; }
+.calculator-card { padding:18px; display:grid; gap:14px; }
+.calculator-fields { display:grid; gap:12px; }
+.calculator-card .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.calculator-card .panel-heading h3 { margin:0; font-size:16px; }
+.calculator-card .panel-heading p { margin:4px 0 0; font-size:11px; opacity:.7; }
+.calculator-card .panel-heading > svg { color:#55cde2; flex-shrink:0; }
+.form-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.calculator-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.calculator-results > div, .dose-result { padding:12px; border:1px solid var(--border,rgba(130,160,180,.18)); border-radius:10px; background:rgba(70,160,190,.07); min-width:0; }
+.calculator-results small, .calculator-results strong, .dose-result small, .dose-result strong { display:block; }
+.calculator-results small, .dose-result small { font-size:10px; opacity:.72; }
+.calculator-results strong, .dose-result strong { margin-top:4px; font-size:20px; color:#55cde2; overflow-wrap:anywhere; }
+.calculator-hint { margin:0; font-size:11px; line-height:1.55; opacity:.72; }
+.dose-result strong { font-size:25px; }
+@media(max-width:760px) { .calculator-grid { grid-template-columns:1fr; } }
+@media(max-width:430px) { .form-three { gap:6px; } .form-three .field span { font-size:10px; } .calculator-card { padding:14px; } }
+
+/* AquaProFish 2.0.0 — saúde, equipamentos, despesas e diário de fotos */
+.heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.health-layout,.equipment-expenses-layout{display:grid;gap:20px}
+.health-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.health-record-list,.expense-list{display:grid;gap:12px}
+.health-record-card,.expense-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px;border:1px solid #1c3a50;border-radius:15px;background:rgba(9,28,44,.58)}
+.health-record-main{min-width:0;flex:1}
+.health-record-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}
+.health-record-title strong,.expense-row strong{color:#eff8fd}
+.health-record-main>small,.expense-row small{display:block;color:#8ca8bb;font-size:12px;margin:5px 0 10px}
+.health-record-main p,.expense-row p{color:#b9cbd7;font-size:13px;line-height:1.5;margin:7px 0}
+.equipment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.equipment-card{padding:17px;border:1px solid #1c3a50;border-radius:16px;background:rgba(9,28,44,.58);min-width:0}
+.equipment-card-head{display:flex;justify-content:space-between;align-items:center}
+.equipment-card h3{font:700 17px Outfit,sans-serif;color:#f0f8fc;margin:14px 0 5px}
+.equipment-card p{color:#b8cbd8;font-size:13px;margin:5px 0}
+.equipment-card>small{display:block;color:#87a7bd;font-size:12px;margin-top:4px}
+.equipment-maintenance{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 0 8px;color:#b9cedb;font-size:12px;flex-wrap:wrap}
+.maintenance-button{margin-top:12px;width:100%;justify-content:center}
+.equipment-notes{padding-top:8px;border-top:1px solid #1a3549}
+.expense-row{align-items:center}
+.expense-row>div{flex:1;min-width:0}
+.expense-amount{white-space:nowrap;color:#69d7b0!important;font:700 15px Outfit,sans-serif}
+.expense-total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:15px 17px;border-radius:13px;background:#102b3d;color:#b8cfdd}
+.expense-total strong{font:800 20px Outfit,sans-serif;color:#65d9b3}
+.photo-journal-layout{display:grid;gap:16px}
+.photo-journal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.photo-journal-card{overflow:hidden;border:1px solid #1c3a50;border-radius:15px;background:#0a2031;min-width:0}
+.photo-journal-card>img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#071522}
+.photo-journal-copy{padding:12px;display:grid;gap:7px}
+.photo-journal-copy strong{color:#edf7fc;font-size:14px}
+.photo-journal-copy small{color:#8eacbf;font-size:11px;line-height:1.4}
+.photo-journal-copy .danger-icon-button{justify-self:start;display:flex;align-items:center;gap:6px;padding:5px 8px}
+.photo-unavailable{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:20px;color:#92aebe;font-size:12px;background:#0b1e2c}
+.post-image{display:block;width:100%;max-height:430px;object-fit:contain;border-radius:13px;background:#06131e;margin:12px 0 5px}
+.modal input[type=file],.field input[type=file]{width:100%;color:#b8cbd8;border:1px dashed #31566f;border-radius:10px;padding:12px;background:#0a2030}
+.modal input[type=file]::file-selector-button{border:0;border-radius:7px;padding:8px 11px;margin-right:10px;background:#174e68;color:#f4fbff;font-weight:700}
+.field-hint{display:block;color:#8daabd;font-size:12px;line-height:1.45;margin:-3px 0 8px}
+@media(max-width:900px){.photo-journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.health-summary-grid,.equipment-grid,.photo-journal-grid{grid-template-columns:1fr}.heading-actions{width:100%}.heading-actions>*{flex:1;justify-content:center}.health-record-card,.expense-row{padding:12px;gap:9px}.expense-amount{font-size:13px}.equipment-card{padding:14px}.photo-journal-card>img{aspect-ratio:16/11}}
+
+/* Histórico de manutenção dos equipamentos */
+.maintenance-history{display:grid;gap:5px;padding:11px 0 2px;margin-top:10px;border-top:1px solid #1b394d}
+.maintenance-history strong{font-size:12px;color:#d6e8f3}
+.maintenance-history small{font-size:11px;line-height:1.4;color:#8eacbf}
