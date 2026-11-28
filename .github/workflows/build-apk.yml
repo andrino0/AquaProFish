@@ -2,7 +2,7 @@ name: Build AquaProFish APK
 
 on:
   push:
-    branches: ["main", "desenvolvimento/2.0.0"]
+    branches: ["main", "desenvolvimento/2.0.0", "teste-onesignal-sem-localizacao"]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,8 @@ concurrency:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ONESIGNAL_DISABLE_LOCATION: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -82,6 +84,9 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
             VERSION_CODE=$((20000 + GITHUB_RUN_NUMBER))
+          elif [[ "$GITHUB_REF_NAME" == "teste-onesignal-sem-localizacao" ]]; then
+            APP_VERSION="2.0.0-onesignal-noloc.${GITHUB_RUN_NUMBER}"
+            VERSION_CODE=$((70000 + GITHUB_RUN_NUMBER))
           else
             APP_VERSION="2.0.0"
             VERSION_CODE=$((40000 + GITHUB_RUN_NUMBER))
@@ -177,6 +182,18 @@ jobs:
         with:
           tag_name: apk-latest
           name: AquaProFish - APK mais recente
+          prerelease: true
+          body_path: release-notes.md
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: AquaProFish.apk
+      - name: Publish APK de teste OneSignal sem módulo de localização
+        if: github.ref == 'refs/heads/teste-onesignal-sem-localizacao'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-onesignal-no-location-test
+          name: AquaProFish - teste OneSignal sem localização
           prerelease: true
           body_path: release-notes.md
           make_latest: false
