@@ -2,7 +2,7 @@ name: Build AquaProFish APK
 
 on:
   push:
-    branches: ["main", "desenvolvimento/2.0.0"]
+    branches: ["main", "desenvolvimento/2.0.0", "teste-sem-onesignal-atual"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,8 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             echo "VITE_APP_VERSION=2.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_NAME" == "teste-sem-onesignal-atual" ]]; then
+            echo "VITE_APP_VERSION=2.0.0-sem-onesignal.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           else
             echo "VITE_APP_VERSION=2.0.0" >> "$GITHUB_ENV"
           fi
@@ -82,6 +84,9 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
             VERSION_CODE=$((20000 + GITHUB_RUN_NUMBER))
+          elif [[ "$GITHUB_REF_NAME" == "teste-sem-onesignal-atual" ]]; then
+            APP_VERSION="2.0.0-sem-onesignal.${GITHUB_RUN_NUMBER}"
+            VERSION_CODE=$((30000 + GITHUB_RUN_NUMBER))
           else
             APP_VERSION="2.0.0"
             VERSION_CODE=$((40000 + GITHUB_RUN_NUMBER))
@@ -189,6 +194,19 @@ jobs:
         with:
           tag_name: apk-2.0-test
           name: AquaProFish 2.0.0 - APK de testes
+          prerelease: true
+          body_path: release-notes.md
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: AquaProFish.apk
+
+      - name: Publish Play Protect comparison APK without OneSignal
+        if: github.ref == 'refs/heads/teste-sem-onesignal-atual'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-playprotect-test-atual
+          name: AquaProFish - teste sem OneSignal (versão atual)
           prerelease: true
           body_path: release-notes.md
           make_latest: false
