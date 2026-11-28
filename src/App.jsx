@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
+import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
 import OneSignal from '@onesignal/capacitor-plugin';
 import { supabase } from './lib/supabase.js';
@@ -197,6 +198,7 @@ function Dashboard({ user, onSignOut }) {
   }
 
   useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
     let active = true;
     async function checkForUpdates() {
       setCheckingUpdate(true);
@@ -1018,9 +1020,10 @@ function Dashboard({ user, onSignOut }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><Sparkles size={18}/><strong>Um aquário saudável começa com bons cuidados.</strong><span>Registre, acompanhe e evolua.</span></div>
-          {!Capacitor.isNativePlatform() && <a className="app-download-nav" href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" aria-label="Baixe aqui o app AquaProFish">
-            <Download size={18}/><span>Baixe aqui o app</span>
-          </a>}
+          {!Capacitor.isNativePlatform() && <>
+            <PWAInstallButton variant="nav" />
+            <a className="app-download-alternative nav-apk-alternative" href={APK_DOWNLOAD_URL}>Baixar APK (alternativa)</a>
+          </>}
           <div className="profile"><div className="avatar">{avatarInitial}</div><div><strong>{displayName}</strong><small>Minha conta</small></div></div>
         </div>
       </aside>
@@ -1316,7 +1319,7 @@ function Dashboard({ user, onSignOut }) {
 
           {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => setSelectedSpecies(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
         </div>
-        {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><a className="footer-download" href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk"><Download size={16}/> Baixe aqui o app</a></div>}
+        {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><PWAInstallButton variant="footer" /><a className="app-download-alternative" href={APK_DOWNLOAD_URL}>APK alternativo</a></div>}
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span><span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span><span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
       </main>
 
