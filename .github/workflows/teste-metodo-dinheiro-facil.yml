@@ -131,8 +131,8 @@ jobs:
 
       - name: Verificar assinatura do APK
         run: |
-          apksigner verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
-          apkanalyzer manifest application-id android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id android/app/build/outputs/apk/release/app-release.apk
 
       - name: Disponibilizar APK apenas como artefato de teste
         uses: actions/upload-artifact@v4
