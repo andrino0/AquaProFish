@@ -17,7 +17,8 @@
     "@supabase/supabase-js": "^2.57.0",
     "@capacitor/core": "^7.6.11",
     "@capacitor/android": "^7.6.11",
-    "@onesignal/capacitor-plugin": "^1.2.3"
+    "@onesignal/capacitor-plugin": "^1.2.3",
+    "@capgo/capacitor-updater": "lts-v7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
