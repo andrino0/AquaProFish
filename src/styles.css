@@ -361,3 +361,17 @@
 .maintenance-history{display:grid;gap:5px;padding:11px 0 2px;margin-top:10px;border-top:1px solid #1b394d}
 .maintenance-history strong{font-size:12px;color:#d6e8f3}
 .maintenance-history small{font-size:11px;line-height:1.4;color:#8eacbf}
+
+
+/* Instalação PWA como caminho principal; APK permanece como alternativa. */
+.pwa-install-wrap{width:100%;margin-top:14px}
+.pwa-install-button{width:100%;justify-content:center;cursor:pointer;font:inherit}
+.pwa-install-auth{margin-top:18px}
+.pwa-install-help{margin:9px 0 0;color:#9bb8c8;font-size:10px;line-height:1.55;text-align:center}
+.app-download-alternative{display:block;margin:8px auto 0;color:#7899ad;text-align:center;text-decoration:underline;font-size:10px;font-weight:600}
+.nav-apk-alternative{margin:0 0 10px}
+.pwa-install-footer{margin:0}
+.pwa-install-footer .footer-download{width:100%;cursor:pointer;font:inherit}
+.footer-download-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.footer-download-wrap .app-download-alternative{margin-top:3px}
+.pwa-install-auth .app-download-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 16px;border-radius:12px;border:1px solid #2b8cba;background:linear-gradient(110deg,#087f9f,#10516c);color:#effcff;font-weight:700;text-decoration:none;box-shadow:0 5px 16px #00608035}
