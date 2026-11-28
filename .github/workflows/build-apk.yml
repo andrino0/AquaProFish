@@ -2,14 +2,14 @@ name: Build AquaProFish APK
 
 on:
   push:
-    branches: ["main", "desenvolvimento/2.0.0"]
+    branches: ["main", "desenvolvimento/2.0.0", "teste-config-dinheiro-facil"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: aquaprofish-android-apk
+  group: aquaprofish-android-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -43,15 +43,19 @@ jobs:
       - name: Configure Android SDK versions
         run: |
           if [ -f android/variables.gradle ]; then
-            sed -i -E 's/(compileSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\135/' android/variables.gradle
+            sed -i -E 's/(compileSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\136/' android/variables.gradle
           fi
           if [ -f android/app/build.gradle ]; then
-            sed -i -E 's/(compileSdk[[:space:]]+)[0-9]+/\135/' android/app/build.gradle
+            sed -i -E 's/(compileSdk[[:space:]]+)[0-9]+/\136/' android/app/build.gradle
           fi
           echo "Android compile SDK configuration:"
           grep -R -n -E 'compileSdk(Version)?[[:space:]]*[= ]' android/variables.gradle android/app/build.gradle || true
           if [ -f android/variables.gradle ]; then
+            sed -i -E 's/(targetSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\136/' android/variables.gradle
             sed -i -E 's/(minSdkVersion[[:space:]]*=[[:space:]]*)[0-9]+/\124/' android/variables.gradle
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/(targetSdk[[:space:]]+)[0-9]+/\136/' android/app/build.gradle
           fi
           if [ -f android/app/build.gradle ]; then
             sed -i -E 's/(minSdk[[:space:]]+)[0-9]+/\124/' android/app/build.gradle
@@ -82,6 +86,9 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
             VERSION_CODE=$((20000 + GITHUB_RUN_NUMBER))
+          elif [[ "$GITHUB_REF_NAME" == "teste-config-dinheiro-facil" ]]; then
+            APP_VERSION="2.0.0-config-df.${GITHUB_RUN_NUMBER}"
+            VERSION_CODE=$((60000 + GITHUB_RUN_NUMBER))
           else
             APP_VERSION="2.0.0"
             VERSION_CODE=$((40000 + GITHUB_RUN_NUMBER))
@@ -189,6 +196,18 @@ jobs:
         with:
           tag_name: apk-2.0-test
           name: AquaProFish 2.0.0 - APK de testes
+          prerelease: true
+          body_path: release-notes.md
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: AquaProFish.apk
+      - name: Publish APK de teste com configuração do Dinheiro Fácil
+        if: github.ref == 'refs/heads/teste-config-dinheiro-facil'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-config-df-test
+          name: AquaProFish - teste de configuração Android
           prerelease: true
           body_path: release-notes.md
           make_latest: false
