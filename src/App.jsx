@@ -1547,8 +1547,10 @@ function App() {
   const [session, setSession] = useState(null);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    // Mantém o conteúdo abaixo da barra de status do Android.
-    StatusBar.setOverlaysWebView({ overlay: false }).catch(error => {
+    // No Android, desenha sob a barra de status e reserva explicitamente
+    // o espaço superior no cabeçalho para evitar sobreposição em Motorola.
+    document.documentElement.classList.add('native-app');
+    StatusBar.setOverlaysWebView({ overlay: true }).catch(error => {
       console.warn('AquaProFish: não foi possível ajustar a área segura:', error);
     });
     StatusBar.setBackgroundColor({ color: '#071522' }).catch(() => {});
