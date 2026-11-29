@@ -1,4 +1,5 @@
 name: Deploy AquaProFish to GitHub Pages
+# Rebuild website after update-notice behavior change
 
 on:
   push:
