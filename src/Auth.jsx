@@ -86,7 +86,7 @@ export default function Auth() {
       </>}
       <div className="auth-switch">{mode === 'signup' ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'} <button type="button" onClick={()=>{setMode(mode==='signup'?'login':'signup');setError('');setMessage('');}}>{mode === 'signup' ? 'Entrar' : 'Criar conta'}</button></div>
       <div style={{textAlign:'center'}}>
-        <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative" style={{display:'inline-block'}}>
+        <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2}}>
           <span style={{display:'block'}}>Baixe o APP aqui!!!</span>
           <small style={{display:'block',marginTop:2,fontSize:10,lineHeight:1.2,opacity:0.82,fontWeight:400}}>Versão {APP_VERSION}</small>
         </a>
