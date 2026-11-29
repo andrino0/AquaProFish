@@ -235,16 +235,19 @@ jobs:
             exit 0
           fi
           jq -n \
-            --arg app_id "$ONESIGNAL_APP_ID" \
-            --arg version "$VERSION" \
-            '{
-              app_id: $app_id,
-              target_channel: "push",
-              filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
-              headings: {\n                pt: "AquaProFish: atualização disponível",\n                en: "AquaProFish: update available"\n              },
-              contents: {\n                pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização."),\n                en: ("AquaProFish version " + $version + " is now available. Tap to download the update.")\n              },
-              url: "https://is.gd/baixaraquapro"
-            }' > onesignal-payload.json
+        --arg app_id "$ONESIGNAL_APP_ID" \
+        --arg version "$VERSION" \
+        '{
+          app_id: $app_id,
+          target_channel: "push",
+          filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
+          headings: {pt: "AquaProFish: atualização disponível", en: "AquaProFish: update available"},
+          contents: {
+            pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização."),
+            en: ("AquaProFish version " + $version + " is now available. Tap to download the update.")
+          },
+          url: "https://is.gd/baixaraquapro"
+        }' > onesignal-payload.json
           if ! RESPONSE="$(curl --silent --show-error \
             --request POST \
             --url "https://api.onesignal.com/notifications?c=push" \
