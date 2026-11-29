@@ -375,3 +375,27 @@
 .footer-download-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
 .footer-download-wrap .app-download-alternative{margin-top:3px}
 .pwa-install-auth .app-download-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 16px;border-radius:12px;border:1px solid #2b8cba;background:linear-gradient(110deg,#087f9f,#10516c);color:#effcff;font-weight:700;text-decoration:none;box-shadow:0 5px 16px #00608035}
+
+
+/* Corrige a rolagem do menu lateral em celulares */
+@media (max-width: 760px) {
+  .sidebar {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+  .sidebar .brand,
+  .sidebar .nav-caption,
+  .sidebar nav,
+  .sidebar .sidebar-bottom {
+    flex-shrink: 0;
+  }
+  .sidebar .sidebar-bottom {
+    margin-top: 24px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}
