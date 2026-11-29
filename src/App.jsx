@@ -413,12 +413,20 @@ function Dashboard({ user, onSignOut }) {
         setMobileMenu(false);
       } else if (modal) {
         setModal('');
-      } else if (window.history.state?.aquaprofishDepth > 0) {
+      } else if (Number(window.history.state?.aquaprofishDepth || 0) > 0) {
         window.history.back();
-      } else if (selectedSpecies) {
-        setSelectedSpecies(null);
       } else {
-        CapacitorApp.exitApp();
+        // Na tela inicial, Voltar nunca fecha o app nem sai para outra atividade.
+        // Normaliza o estado raiz para manter o AquaProFish como destino seguro.
+        setSelectedSpecies(null);
+        setSectionState('Início');
+        window.history.replaceState({
+          ...(window.history.state || {}),
+          aquaprofish: true,
+          aquaprofishDepth: 0,
+          section: 'Início',
+          species: null
+        }, '', window.location.href);
       }
     }).then(listener => {
       if (disposed) listener.remove();
