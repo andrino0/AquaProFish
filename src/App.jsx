@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
 import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import OneSignal from '@onesignal/capacitor-plugin';
 import { supabase } from './lib/supabase.js';
 import {
@@ -356,19 +357,41 @@ function Dashboard({ user, onSignOut }) {
   const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
-    const handleBack = () => {
+    const handleBrowserBack = () => {
       if (mobileMenu) {
         setMobileMenu(false);
         return;
       }
       if (section !== 'Início') {
         setSectionState('Início');
-        // Mantém uma entrada de início para que o próximo voltar saia normalmente.
+        // Mantém a tela inicial como ponto de retorno antes de sair do site.
         window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
       }
     };
-    window.addEventListener('popstate', handleBack);
-    return () => window.removeEventListener('popstate', handleBack);
+    window.addEventListener('popstate', handleBrowserBack);
+    return () => window.removeEventListener('popstate', handleBrowserBack);
+  }, [section, mobileMenu]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    let backListener;
+    CapacitorApp.addListener('backButton', () => {
+      if (mobileMenu) {
+        setMobileMenu(false);
+      } else if (section !== 'Início') {
+        setSectionState('Início');
+      } else {
+        CapacitorApp.exitApp();
+      }
+    }).then(listener => {
+      if (disposed) listener.remove();
+      else backListener = listener;
+    }).catch(error => console.warn('AquaProFish: não foi possível registrar o botão voltar:', error));
+    return () => {
+      disposed = true;
+      backListener?.remove();
+    };
   }, [section, mobileMenu]);
 
   const save = (value, setter) => setter(value);
