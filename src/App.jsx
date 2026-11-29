@@ -1649,7 +1649,7 @@ function Dashboard({ user, onSignOut }) {
 
           {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => openSpeciesDetail(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
         </div>
-        {!Capacitor.isNativePlatform() && <section className="guia-morales-card">
+        <section className="guia-morales-card">
               <div className="guia-morales-copy">
                 <span className="guia-morales-kicker">CONTEÚDO ESPECIAL PARA AQUARISTAS</span>
                 <h3>Guia Morales para criação de GUPYs</h3>
@@ -1657,7 +1657,7 @@ function Dashboard({ user, onSignOut }) {
                 <p className="guia-morales-how">Para adquirir: acesse o site, confira a amostra grátis, faça o Pix de R$ 3,90 e envie o comprovante conforme as instruções da página. Após a confirmação, você recebe o guia completo e a senha de acesso.</p>
                 <a className="guia-morales-button" href="https://guppymorales.netlify.app/" target="_blank" rel="noopener noreferrer">Conhecer e adquirir o guia <ChevronRight size={17}/></a>
               </div>
-            </section>}
+            </section>
         {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>}
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span>{Capacitor.isNativePlatform() && <span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span>}<span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
       </main>
