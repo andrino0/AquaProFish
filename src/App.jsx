@@ -412,8 +412,23 @@ function Dashboard({ user, onSignOut }) {
   const [availableVersion, setAvailableVersion] = useState('');
   const [updateCheckMessage, setUpdateCheckMessage] = useState('');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const confirmResolver = useRef(null);
+
+  const taskNotifications = tasks
+    .filter(task => !task.done && task.dueDate)
+    .map(task => {
+      const due = new Date(task.dueDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dueDay = new Date(due);
+      dueDay.setHours(0, 0, 0, 0);
+      const days = Math.round((dueDay.getTime() - today.getTime()) / 86400000);
+      return { ...task, due, days };
+    })
+    .filter(task => task.days <= 7)
+    .sort((a, b) => a.due - b.due);
 
   function confirmAction(message) {
     return new Promise(resolve => {
@@ -1359,7 +1374,16 @@ function Dashboard({ user, onSignOut }) {
         <header className="topbar">
           <button className="menu-toggle" onClick={() => setMobileMenu(true)} aria-label="Abrir menu"><Menu/></button>
           <div className="breadcrumb">AquaProFish <ChevronRight size={14}/> <strong>{section}</strong></div>
-          <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><button className="icon-button" aria-label="Notificações"><Bell size={19}/></button><div className="avatar small">{avatarInitial}</div></div>
+          <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><div style={{ position: 'relative' }}>
+              <button type="button" className="icon-button" aria-label="Abrir central de lembretes" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)} style={{ position: 'relative' }}>
+                <Bell size={19}/>{taskNotifications.length > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length}</span>}
+              </button>
+              {notificationsOpen && <section role="dialog" aria-label="Central de lembretes" style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', zIndex: 1000, width: 'min(340px, calc(100vw - 32px))', maxHeight: 420, overflowY: 'auto', padding: 16, borderRadius: 14, background: 'var(--panel, #102536)', color: 'var(--text, #fff)', border: '1px solid var(--border, #294253)', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Lembretes da rotina</strong><button type="button" className="icon-button" aria-label="Fechar lembretes" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
+                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due.toLocaleDateString('pt-BR')} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Nenhuma tarefa pendente para os próximos 7 dias. Seus novos lembretes aparecerão aqui quando houver tarefas com data.</p>}
+                <p style={{ margin: '12px 0 0', opacity: .65, fontSize: 11 }}>Esta central mostra lembretes cadastrados no app. Notificações automáticas em segundo plano ainda não estão ativadas.</p>
+              </section>}
+            </div><div className="avatar small">{avatarInitial}</div></div>
         </header>
 
         <div className="content">
