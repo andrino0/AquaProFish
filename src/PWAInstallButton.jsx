@@ -12,8 +12,7 @@ export default function PWAInstallButton({ variant = 'default' }) {
   return (
     <div className={'pwa-install-wrap pwa-install-' + variant}>
       <a className={buttonClass} href={APK_DOWNLOAD_URL} aria-label="Baixar ou atualizar o AquaProFish em APK">
-        <span aria-hidden="true">↓</span>
-        <span>Baixar / atualizar aplicativo (APK)</span>
+        <span>Baixe o APP aqui!!!</span>
       </a>
     </div>
   );
