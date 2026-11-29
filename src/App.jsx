@@ -13,7 +13,7 @@ import {
   Sparkles, Thermometer, Waves, X, Copy, Stethoscope, Wrench, Wallet, Camera
 } from 'lucide-react';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.12';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.13';
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
 function isVersionNewer(latest, installed) {
   const parse = value => {
@@ -414,6 +414,7 @@ function Dashboard({ user, onSignOut }) {
   const [updateCheckMessage, setUpdateCheckMessage] = useState('');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
   const [confirmDialog, setConfirmDialog] = useState(null);
   const confirmResolver = useRef(null);
 
@@ -557,10 +558,23 @@ function Dashboard({ user, onSignOut }) {
   }, [user?.id]);
 
   useEffect(() => {
+    try { localStorage.setItem('aquaprofishTaskRemindersEnabled', JSON.stringify(taskRemindersEnabled)); } catch {}
+  }, [taskRemindersEnabled]);
+
+  useEffect(() => {
     if (!user?.id || !Capacitor.isNativePlatform()) return;
     let active = true;
     (async () => {
       try {
+        if (!taskRemindersEnabled) {
+          const pending = await LocalNotifications.getPending();
+          const remindersToCancel = (pending.notifications || [])
+            .filter(notification => notification.extra?.aquaprofishTaskReminder)
+            .map(notification => ({ id: notification.id }));
+          if (remindersToCancel.length) await LocalNotifications.cancel({ notifications: remindersToCancel });
+          console.info('AquaProFish: lembretes locais desativados pelo usuário.');
+          return;
+        }
         let permission = await LocalNotifications.checkPermissions();
         if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
         if (!active || permission.display !== 'granted') return;
@@ -601,7 +615,7 @@ function Dashboard({ user, onSignOut }) {
       }
     })();
     return () => { active = false; };
-  }, [user?.id, tasks]);
+  }, [user?.id, tasks, taskRemindersEnabled]);
 
   useEffect(() => {
     let active = true;
@@ -1729,6 +1743,14 @@ function Dashboard({ user, onSignOut }) {
               <div className="panel-heading"><div><h3>Minha conta</h3><p>Informações da sua conta conectada</p></div><span className="tag success">Conectada</span></div>
               <div className="settings-account"><div className="avatar">{avatarInitial}</div><div><strong>{displayName}</strong><span>{user?.email || 'E-mail não disponível'}</span><small>Conta criada em {user?.created_at ? new Date(user.created_at).toLocaleDateString('pt-BR') : '—'}</small></div></div>
               <p className="note">Seus registros ficam associados à sua conta e sincronizados com o AquaProFish.</p>
+            </article>
+            <article className="panel settings-card">
+              <div className="panel-heading"><div><h3>Lembretes dos cuidados</h3><p>Controle os avisos de alimentação, TPA e manutenção no Android.</p></div><Bell size={20}/></div>
+              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '12px 0', cursor: 'pointer' }}>
+                <span><strong>Notificações de tarefas</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Quando ativados, os avisos são programados no aparelho para tarefas com data e hora.</small></span>
+                <input type="checkbox" checked={taskRemindersEnabled} onChange={event => setTaskRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de tarefas" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
+              </label>
+              <p className="note">A configuração vale para este aparelho. Os avisos dependem da permissão de notificações do Android e das datas cadastradas em Rotina.</p>
             </article>
             <article className="panel settings-card">
               <div className="panel-heading"><div><h3>Backup e exportação</h3><p>Tenha uma cópia dos seus registros guardada com você.</p></div><Download size={20}/></div>
