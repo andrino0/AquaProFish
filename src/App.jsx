@@ -1144,6 +1144,16 @@ function Dashboard({ user, onSignOut }) {
 
           {section === 'Início' && <>
             <section className="welcome-banner"><div className="banner-copy"><span className="banner-kicker">BEM-VINDO AO AQUAPROFISH</span><h2>Mais cuidado para seus peixes.<br/><em>Mais vida para seu aquário.</em></h2><p>Tenha o controle da sua criação e acompanhe cada evolução.</p><button onClick={() => setSection('Aquários')} className="banner-button">Explorar meus aquários <ChevronRight size={17}/></button></div><div className="banner-art"><div className="bubble b1"/><div className="bubble b2"/><div className="bubble b3"/><Fish className="hero-fish f1"/><Fish className="hero-fish f2"/><Fish className="hero-fish f3"/><Waves className="hero-waves"/></div></section>
+            <section className="guia-morales-card">
+              <div className="guia-morales-copy">
+                <span className="guia-morales-kicker">CONTEÚDO ESPECIAL PARA AQUARISTAS</span>
+                <h3>Guia Morales para criação de GUPYs</h3>
+                <p>Quer aprender mais sobre criação, cuidados e reprodução de guppys? Conheça o guia ilustrado e aproveite o conteúdo por apenas <strong>R$ 3,90</strong>.</p>
+                <p className="guia-morales-how">Para adquirir: acesse o site, confira a amostra grátis, faça o Pix de R$ 3,90 e envie o comprovante conforme as instruções da página. Após a confirmação, você recebe o guia completo e a senha de acesso.</p>
+                <a className="guia-morales-button" href="https://guppymorales.netlify.app/" target="_blank" rel="noopener noreferrer">Conhecer e adquirir o guia <ChevronRight size={17}/></a>
+              </div>
+              <div className="guia-morales-price"><span>POR APENAS</span><strong>R$ 3,90</strong><small>Pagamento via Pix</small></div>
+            </section>
             <div className="section-title"><div><h2>Visão geral</h2><p>Resumo do seu ambiente aquático</p></div><span className="date-label"><CalendarDays size={15}/> Hoje</span></div>
             <div className="stats-grid">
               <Stat icon={Waves} label="Meus aquários" value={tanks.length} note="Toque para gerenciar" tone="blue" onClick={() => setSection('Aquários')}/>
