@@ -1,7 +1,7 @@
 {
   "name": "aquapro-fish",
   "private": true,
-  "version": "2.0.8",
+  "version": "2.0.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -20,7 +20,8 @@
     "@capacitor/android": "^7.6.11",
     "@onesignal/capacitor-plugin": "^1.2.3",
     "@capgo/capacitor-updater": "lts-v7",
-    "@capacitor/status-bar": "^7.0.1"
+    "@capacitor/status-bar": "^7.0.1",
+    "@capacitor/local-notifications": "^7.0.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
