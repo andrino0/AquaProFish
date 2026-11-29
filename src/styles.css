@@ -399,3 +399,8 @@
     padding-bottom: max(18px, env(safe-area-inset-bottom));
   }
 }
+
+/* Botão de download do rodapé: compacto e centralizado */
+.footer-download-wrap .pwa-install-footer{width:auto;max-width:100%;margin:0;align-self:center}
+.footer-download-wrap .pwa-install-footer .footer-download{width:auto;max-width:100%;min-width:0;flex:0 0 auto;padding:11px 16px}
+
