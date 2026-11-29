@@ -13,7 +13,7 @@ import {
   Sparkles, Thermometer, Waves, X, Copy, Stethoscope, Wrench, Wallet, Camera
 } from 'lucide-react';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.9';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.10';
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
 function isVersionNewer(latest, installed) {
   const parse = value => {
@@ -1922,9 +1922,12 @@ function App() {
           // Marca a versão instalada para permitir avisos de atualização direcionados.
           await OneSignal.User.addTag('app_version', APP_VERSION);
           if (!active) return;
-          const hasPermission = await OneSignal.Notifications.hasPermission();
+          let hasPermission = await OneSignal.Notifications.hasPermission();
           if (!hasPermission) {
-            await OneSignal.Notifications.requestPermission(true);
+            hasPermission = await OneSignal.Notifications.requestPermission(true);
+          }
+          if (hasPermission) {
+            await OneSignal.User.pushSubscription.optIn();
           }
         } else {
           await OneSignal.logout();
