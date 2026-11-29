@@ -1,0 +1,51 @@
+name: Send AquaProFish update notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Versão instalada que deve receber o aviso (ex.: 2.0.5)"
+        required: true
+        type: string
+      new_version:
+        description: "Nova versão disponível (ex.: 2.0.6)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send push notification to the selected app version
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: 4b3f8cd1-c5fb-4406-aaf4-1b7ddeda6c27
+          TARGET_VERSION: ${{ inputs.target_version }}
+          NEW_VERSION: ${{ inputs.new_version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
+            echo "::error::Configure o segredo ONESIGNAL_REST_API_KEY em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg target "$TARGET_VERSION" \
+            --arg version "$NEW_VERSION" \
+            '{
+              app_id: $app_id,
+              target_channel: "push",
+              headings: { pt: "AquaProFish: atualização disponível" },
+              contents: { pt: ("A versão " + $version + " já está disponível. Atualize para aproveitar as novidades.") },
+              filters: [{ field: "tag", key: "app_version", relation: "=", value: $target }],
+              url: "https://is.gd/baixaraquapro"
+            }' > payload.json
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.onesignal.com/notifications?c=push" \
+            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data-binary @payload.json
