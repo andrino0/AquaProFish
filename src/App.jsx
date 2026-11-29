@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
 import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { App as CapacitorApp } from '@capacitor/app';
 import OneSignal from '@onesignal/capacitor-plugin';
 import { supabase } from './lib/supabase.js';
@@ -1501,6 +1502,15 @@ function WaterTrend({ tests, field, label, unit }) {
 
 function App() {
   const [session, setSession] = useState(null);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    // Mantém o conteúdo abaixo da barra de status do Android.
+    StatusBar.setOverlaysWebView({ overlay: false }).catch(error => {
+      console.warn('AquaProFish: não foi possível ajustar a área segura:', error);
+    });
+    StatusBar.setBackgroundColor({ color: '#071522' }).catch(() => {});
+    StatusBar.setStyle({ style: StatusBarStyle.Light }).catch(() => {});
+  }, []);
   const oneSignalInitPromise = useRef(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
