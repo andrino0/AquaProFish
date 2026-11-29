@@ -84,7 +84,7 @@ export default function Auth() {
         <button className="auth-link" type="button" onClick={resendConfirmation} disabled={busy}>Reenviar e-mail de confirmação</button>
       </>}
       <div className="auth-switch">{mode === 'signup' ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'} <button type="button" onClick={()=>{setMode(mode==='signup'?'login':'signup');setError('');setMessage('');}}>{mode === 'signup' ? 'Entrar' : 'Criar conta'}</button></div>
-      <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative">Baixe o APK aqui</a>
+      <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative">Baixe o aplicativo aqui</a>
       <p className="auth-version">Versão atual do aplicativo: <strong>{import.meta.env.VITE_APP_VERSION || "1.0.145"}</strong></p><p className="auth-foot">Sua conta é protegida pelo Supabase. Nunca compartilhe sua senha.</p>
     </section>
   </main>;
