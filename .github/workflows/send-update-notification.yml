@@ -4,22 +4,42 @@ on:
   workflow_dispatch:
     inputs:
       new_version:
-        description: "Nova versão disponível (ex.: 2.0.8)"
-        required: true
+        description: "Nova versão disponível (ex.: 2.0.8). Deixe vazio para usar package.json."
+        required: false
         type: string
+  workflow_run:
+    workflows: ["Build AquaProFish APK"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout published source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Resolve app version
+        id: version
+        env:
+          MANUAL_VERSION: ${{ inputs.new_version }}
+        run: |
+          VERSION="$MANUAL_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION="$(node -p "require('./package.json').version")"
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Notifying version $VERSION"
       - name: Send push notification to all subscribed devices
         env:
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
           ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
-          NEW_VERSION: ${{ inputs.new_version }}
+          NEW_VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -euo pipefail
           if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
