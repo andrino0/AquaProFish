@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { App as CapacitorApp } from '@capacitor/app';
 import OneSignal from '@onesignal/capacitor-plugin';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { supabase } from './lib/supabase.js';
 import {
   Activity, Bell, BookOpen, CalendarDays, Calculator, Check, ChevronRight, Download, Droplets, Egg,
@@ -508,6 +509,68 @@ function Dashboard({ user, onSignOut }) {
       supabase.removeChannel(channel);
     };
   }, [user?.id]);
+
+  // Associa a inscrição push à conta e agenda lembretes locais no Android.
+  useEffect(() => {
+    if (!user?.id || !Capacitor.isNativePlatform()) return;
+    let active = true;
+    (async () => {
+      try {
+        await OneSignal.login(user.id);
+        await OneSignal.User.pushSubscription.optIn();
+      } catch (error) {
+        console.warn('AquaProFish: não foi possível associar o dispositivo à conta no OneSignal:', error);
+      }
+    })();
+    return () => { active = false; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id || !Capacitor.isNativePlatform()) return;
+    let active = true;
+    (async () => {
+      try {
+        let permission = await LocalNotifications.checkPermissions();
+        if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
+        if (!active || permission.display !== 'granted') return;
+
+        const pending = await LocalNotifications.getPending();
+        const oldTaskReminders = (pending.notifications || [])
+          .filter(notification => notification.extra?.aquaprofishTaskReminder)
+          .map(notification => ({ id: notification.id }));
+        if (oldTaskReminders.length) await LocalNotifications.cancel({ notifications: oldTaskReminders });
+
+        const now = new Date();
+        const horizon = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+        const reminders = tasks
+          .filter(task => !task.done && task.dueDate)
+          .map(task => {
+            const at = new Date(task.dueDate);
+            if (Number.isNaN(at.getTime())) return null;
+            if (at.getHours() === 0 && at.getMinutes() === 0) at.setHours(9, 0, 0, 0);
+            if (at <= now || at > horizon) return null;
+            let hash = 0;
+            for (const character of String(task.id)) hash = ((hash << 5) - hash + character.charCodeAt(0)) | 0;
+            const id = (Math.abs(hash) % 2000000000) + 1;
+            const category = taskCategories.find(item => item.value === task.category)?.label || 'Cuidado do aquário';
+            return {
+              id,
+              title: 'AquaProFish: ' + category,
+              body: 'Está na hora de: ' + task.title,
+              schedule: { at },
+              extra: { aquaprofishTaskReminder: true, taskId: String(task.id) }
+            };
+          })
+          .filter(Boolean)
+          .slice(0, 50);
+        if (active && reminders.length) await LocalNotifications.schedule({ notifications: reminders });
+        console.info('AquaProFish: lembretes locais agendados:', reminders.length);
+      } catch (error) {
+        console.warn('AquaProFish: não foi possível agendar os lembretes locais:', error);
+      }
+    })();
+    return () => { active = false; };
+  }, [user?.id, tasks]);
 
   useEffect(() => {
     let active = true;
