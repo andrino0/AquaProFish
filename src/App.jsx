@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
 import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import OneSignal from '@onesignal/capacitor-plugin';
 import { supabase } from './lib/supabase.js';
 import {
@@ -150,7 +151,18 @@ function readStore(key, fallback) {
 function Dashboard({ user, onSignOut }) {
   const displayName = user?.user_metadata?.display_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Aquarista';
   const avatarInitial = String(displayName).trim().charAt(0).toUpperCase() || 'A';
-  const [section, setSection] = useState('Início');
+  const [section, setSectionState] = useState('Início');
+
+  // Mantém o botão voltar do navegador/Android dentro do app:
+  // se estiver em uma seção, retorna à tela inicial.
+  function setSection(nextSection) {
+    const next = typeof nextSection === 'function' ? nextSection(section) : nextSection;
+    if (next === section) return;
+    window.history.pushState({ aquaprofishSection: next }, '', window.location.href);
+    setSectionState(next);
+  }
+
+
   const [tanks, setTanks] = useState(initialTanks);
   const [fishList, setFishList] = useState(initialFish);
   const [tasks, setTasks] = useState(initialTasks);
@@ -343,6 +355,44 @@ function Dashboard({ user, onSignOut }) {
   const [modal, setModal] = useState('');
   const [form, setForm] = useState({});
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  useEffect(() => {
+    const handleBrowserBack = () => {
+      if (mobileMenu) {
+        setMobileMenu(false);
+        return;
+      }
+      if (section !== 'Início') {
+        setSectionState('Início');
+        // Mantém a tela inicial como ponto de retorno antes de sair do site.
+        window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
+      }
+    };
+    window.addEventListener('popstate', handleBrowserBack);
+    return () => window.removeEventListener('popstate', handleBrowserBack);
+  }, [section, mobileMenu]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    let backListener;
+    CapacitorApp.addListener('backButton', () => {
+      if (mobileMenu) {
+        setMobileMenu(false);
+      } else if (section !== 'Início') {
+        setSectionState('Início');
+      } else {
+        CapacitorApp.exitApp();
+      }
+    }).then(listener => {
+      if (disposed) listener.remove();
+      else backListener = listener;
+    }).catch(error => console.warn('AquaProFish: não foi possível registrar o botão voltar:', error));
+    return () => {
+      disposed = true;
+      backListener?.remove();
+    };
+  }, [section, mobileMenu]);
 
   const save = (value, setter) => setter(value);
 

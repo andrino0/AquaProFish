@@ -2,7 +2,7 @@ name: Build AquaProFish APK
 
 on:
   push:
-    branches: ["desenvolvimento/2.0.0", "release/aquaprofish-2.0.1-completo"]
+    branches: ["desenvolvimento/2.0.0", "release/aquaprofish-2.0.1-completo", "release/aquaprofish-2.0.2-completo"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,8 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             echo "VITE_APP_VERSION=2.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
+            echo "VITE_APP_VERSION=2.0.2" >> "$GITHUB_ENV"
           else
             echo "VITE_APP_VERSION=2.0.1" >> "$GITHUB_ENV"
           fi
@@ -82,6 +84,9 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
             VERSION_CODE=$((20000 + GITHUB_RUN_NUMBER))
+          elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
+            APP_VERSION="2.0.2"
+            VERSION_CODE=$((70000 + GITHUB_RUN_NUMBER))
           else
             APP_VERSION="2.0.1"
             VERSION_CODE=$((60000 + GITHUB_RUN_NUMBER))
@@ -171,6 +176,26 @@ jobs:
 
       - name: Prepare APK download
         run: cp android/app/build/outputs/apk/release/app-release.apk AquaProFish.apk
+      - name: Preserve original AquaProFish 2.0.1 APK
+        if: github.ref == 'refs/heads/release/aquaprofish-2.0.2-completo'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p preserved-2.0.1
+          gh release download apk-latest --repo "$GITHUB_REPOSITORY" --pattern AquaProFish.apk --dir preserved-2.0.1
+          test -s preserved-2.0.1/AquaProFish.apk
+          sha256sum preserved-2.0.1/AquaProFish.apk
+      - name: Archive original 2.0.1 release without changing its APK
+        if: github.ref == 'refs/heads/release/aquaprofish-2.0.2-completo'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-2.0.1-final
+          name: AquaProFish 2.0.1 - versão final preservada
+          prerelease: false
+          body: "Versão: 2.0.1\n\nArquivo APK original preservado antes da publicação da versão 2.0.2."
+          make_latest: false
+          overwrite_files: true
+          files: preserved-2.0.1/AquaProFish.apk
       - name: Publish latest test APK
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
@@ -189,6 +214,19 @@ jobs:
         with:
           tag_name: apk-2.0-test
           name: AquaProFish 2.0.0 - APK de testes
+          prerelease: true
+          body_path: release-notes.md
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: AquaProFish.apk
+
+      - name: Publish AquaProFish 2.0.2 as update channel
+        if: github.ref == 'refs/heads/release/aquaprofish-2.0.2-completo'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: AquaProFish - APK mais recente
           prerelease: true
           body_path: release-notes.md
           make_latest: false
