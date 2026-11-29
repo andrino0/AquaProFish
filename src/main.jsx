@@ -2,14 +2,36 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import OneSignal from '@onesignal/capacitor-plugin';
 import App from './App.jsx';
 import './styles.css';
+
+const ONESIGNAL_APP_ID = '1a72fe1c-2b6c-405a-b018-c0e9b1b9acba';
 
 // Confirma que o app nativo iniciou corretamente para permitir rollback seguro do Capgo.
 if (Capacitor.isNativePlatform()) {
   void CapacitorUpdater.notifyAppReady().catch(error => {
     console.warn('AquaProFish: não foi possível confirmar a inicialização ao Capgo:', error);
   });
+}
+
+// Inicializa o OneSignal no APK e solicita autorização para receber notificações.
+if (Capacitor.isNativePlatform()) {
+  void (async () => {
+    try {
+      await OneSignal.initialize(ONESIGNAL_APP_ID);
+      const permissionGranted = await OneSignal.Notifications.requestPermission(true);
+
+      if (permissionGranted) {
+        await OneSignal.User.pushSubscription.optIn();
+        console.info('AquaProFish: notificações autorizadas e inscrição ativada.');
+      } else {
+        console.info('AquaProFish: permissão de notificações não concedida.');
+      }
+    } catch (error) {
+      console.warn('AquaProFish: não foi possível ativar as notificações:', error);
+    }
+  })();
 }
 
 // Registra o service worker para permitir instalar o AquaProFish pelo navegador.
