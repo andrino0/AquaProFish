@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aquaprofish-pwa-v1';
+const CACHE_NAME = 'aquaprofish-pwa-v2';
 const APP_ROOT = '/AquaProFish/';
 const CORE_ASSETS = [APP_ROOT, APP_ROOT + 'manifest.webmanifest', APP_ROOT + 'aquaprofish-logo.png'];
 
