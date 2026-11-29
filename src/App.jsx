@@ -385,6 +385,7 @@ function Dashboard({ user, onSignOut }) {
 
 
   const [tanks, setTanks] = useState(initialTanks);
+  const [selectedTankId, setSelectedTankId] = useState('');
   const [fishList, setFishList] = useState(initialFish);
   const [tasks, setTasks] = useState(initialTasks);
   const [waterTests, setWaterTests] = useState([]);
@@ -813,6 +814,11 @@ function Dashboard({ user, onSignOut }) {
 
   const openModal = (type) => { setForm({}); setModal(type); };
   const filteredFish = fishList.filter(f => (f.name + ' ' + f.species + ' ' + f.tank).toLowerCase().includes(query.toLowerCase()));
+
+  function openTankDetail(tank) {
+    setSelectedTankId(tank.id);
+    setSection('Detalhe do aquário');
+  }
 
   function editTank(tank) {
     setForm({ id: tank.id, name: tank.name, volume: tank.volume === 'Não informado' ? '' : tank.volume, temperature: tank.temperature === '—' ? '' : tank.temperature, ph: tank.ph === '—' ? '' : tank.ph, status: tank.status || 'Novo' });
@@ -1450,8 +1456,18 @@ function Dashboard({ user, onSignOut }) {
     }
   }
 
+  const selectedTank = tanks.find(tank => String(tank.id) === String(selectedTankId));
+  const selectedTankTests = waterTests.filter(test => String(test.aquarium_id) === String(selectedTankId));
+  const latestTankTest = selectedTankTests[0];
+  const selectedTankFish = fishList.filter(fish => String(fish.aquariumId) === String(selectedTankId));
+  const selectedTankTasks = tasks.filter(task => String(task.aquariumId) === String(selectedTankId));
+  const selectedTankEquipment = equipment.filter(item => String(item.aquarium_id) === String(selectedTankId));
+  const selectedEquipmentIds = selectedTankEquipment.map(item => item.id);
+  const selectedTankMaintenance = equipmentMaintenance.filter(log => selectedEquipmentIds.includes(log.equipment_id));
+  const selectedTankHealth = healthRecords.filter(record => String(record.aquarium_id) === String(selectedTankId));
+  const selectedTankPhotos = photoEntries.filter(entry => String(entry.aquarium_id) === String(selectedTankId));
   const title = section === 'Início' ? 'Seu mundo aquático em um só lugar' : section;
-  const subtitle = section === 'Início' ? 'Acompanhe seus aquários, peixes e cuidados diários.' : 'Organize e acompanhe seu aquarismo.';
+  const subtitle = section === 'Início' ? 'Acompanhe seus aquários, peixes e cuidados diários.' : section === 'Detalhe do aquário' && selectedTank ? 'Acompanhe a situação e o histórico deste ambiente.' : 'Organize e acompanhe seu aquarismo.';
 
   return (
     <div className="app-shell">
@@ -1520,7 +1536,7 @@ function Dashboard({ user, onSignOut }) {
             </div>
             <div className="dashboard-grid">
               <section className="panel"><div className="panel-heading"><div><h3>Meus aquários</h3><p>Resumo dos seus ambientes</p></div><button className="text-button" onClick={() => setSection('Aquários')}>Ver todos <ChevronRight size={15}/></button></div>
-                <div className="tank-list">{tanks.slice(0,3).map(t => <div className="tank-row" key={t.id} role="button" tabIndex={0} onClick={() => editTank(t)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') editTank(t); }}><div className="tank-icon"><Waves size={21}/></div><div className="tank-info"><strong>{t.name}</strong><small>{t.volume} • {t.fish} peixes</small></div><span className={t.status === 'Atenção' ? 'tag warning' : 'tag success'}>{t.status}</span></div>)}</div>
+                <div className="tank-list">{tanks.slice(0,3).map(t => <div className="tank-row" key={t.id} role="button" tabIndex={0} onClick={() => openTankDetail(t)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') openTankDetail(t); }}><div className="tank-icon"><Waves size={21}/></div><div className="tank-info"><strong>{t.name}</strong><small>{t.volume} • {t.fish} peixes</small></div><span className={t.status === 'Atenção' ? 'tag warning' : 'tag success'}>{t.status}</span></div>)}</div>
               </section>
               <section className="panel"><div className="panel-heading"><div><h3>Cuidados de hoje</h3><p>Não deixe a rotina passar</p></div><button className="text-button" onClick={() => setSection('Rotina')}>Ver rotina <ChevronRight size={15}/></button></div>
                 <div className="task-list">{tasks.slice(0,3).map(t => <label className={`task-row ${t.done ? 'task-done' : ''}`} key={t.id}><input type="checkbox" checked={t.done} onChange={() => toggleTask(t.id)}/><span className="custom-check"><Check size={13}/></span><span className="task-copy"><strong>{t.title}</strong><small>{t.detail}{t.dueDate ? " • " + new Date(t.dueDate).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : ""}{t.recurrence && t.recurrence !== 'none' ? " • " + ({daily:'Diária',weekly:'Semanal',monthly:'Mensal'}[t.recurrence]) : ''}</small></span></label>)}</div>
@@ -1528,7 +1544,45 @@ function Dashboard({ user, onSignOut }) {
             </div>
           </>}
 
-          {section === 'Aquários' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Ambientes cadastrados</h3><p>Seus aquários e parâmetros atuais</p></div><span className="count-label">{tanks.length} cadastrados</span></div>{tanks.length ? <div className="tank-cards">{tanks.map(t => <article className="tank-card" key={t.id}><div className="tank-card-top"><div className="tank-icon large"><Waves size={24}/></div><span className={t.status === 'Atenção' ? 'tag warning' : 'tag success'}>{t.status}</span></div><h3>{t.name}</h3><div className="tank-volume">{t.volume}</div><div className="parameter-grid"><div><Thermometer size={16}/><span>Temperatura</span><strong>{t.temperature}</strong></div><div><Activity size={16}/><span>pH</span><strong>{t.ph}</strong></div><div><Fish size={16}/><span>Peixes</span><strong>{t.fish}</strong></div></div><div className="tank-card-actions"><button type="button" className="text-button" onClick={() => editTank(t)}><Pencil size={15}/> Editar aquário</button><button type="button" className="danger-icon-button" onClick={() => deleteTank(t)} aria-label="Excluir aquário" title="Excluir aquário"><Trash2 size={15}/></button></div></article>)}</div> : <Empty title="Nenhum aquário cadastrado" text="Adicione seu primeiro aquário para começar."/>}</section>}
+          {section === 'Aquários' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Ambientes cadastrados</h3><p>Seus aquários e parâmetros atuais</p></div><span className="count-label">{tanks.length} cadastrados</span></div>{tanks.length ? <div className="tank-cards">{tanks.map(t => <article className="tank-card" key={t.id} role="button" tabIndex={0} onClick={() => openTankDetail(t)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') openTankDetail(t); }} style={{cursor:'pointer'}}> <div className="tank-card-top"><div className="tank-icon large"><Waves size={24}/></div><span className={t.status === 'Atenção' ? 'tag warning' : 'tag success'}>{t.status}</span></div><h3>{t.name}</h3><div className="tank-volume">{t.volume}</div><div className="parameter-grid"><div><Thermometer size={16}/><span>Temperatura</span><strong>{t.temperature}</strong></div><div><Activity size={16}/><span>pH</span><strong>{t.ph}</strong></div><div><Fish size={16}/><span>Peixes</span><strong>{t.fish}</strong></div></div><div className="tank-card-actions"><button type="button" className="text-button" onClick={e => { e.stopPropagation(); editTank(t); }}><Pencil size={15}/> Editar aquário</button><button type="button" className="danger-icon-button" onClick={e => { e.stopPropagation(); deleteTank(t); }} aria-label="Excluir aquário" title="Excluir aquário"><Trash2 size={15}/></button></div></article>)}</div> : <Empty title="Nenhum aquário cadastrado" text="Adicione seu primeiro aquário para começar."/>}</section>}
+
+          {section === 'Detalhe do aquário' && (selectedTank ? <section className="tank-detail-layout">
+            <div className="tank-detail-toolbar"><button type="button" className="secondary-button" onClick={() => setSection('Aquários')}>‹ Voltar aos aquários</button><button type="button" className="text-button" onClick={() => editTank(selectedTank)}><Pencil size={15}/> Editar dados</button></div>
+            <section className="panel tank-detail-hero">
+              <div className="tank-card-top"><div className="tank-icon large"><Waves size={25}/></div><span className={selectedTank.status === 'Atenção' ? 'tag warning' : selectedTank.status === 'Estável' ? 'tag success' : 'tag'}>{selectedTank.status || 'Não avaliado'}</span></div>
+              <h2>{selectedTank.name}</h2><p>{selectedTank.volume} · {selectedTankFish.reduce((sum, fish) => sum + Number(fish.count || 0), 0)} peixe(s) cadastrados</p>
+              <div className="tank-detail-actions"><button type="button" className="primary-button" onClick={() => { setWaterForm(current => ({ ...current, aquariumId: selectedTank.id })); setSection('Qualidade da água'); }}>Registrar parâmetros</button><button type="button" className="secondary-button" onClick={() => { setForm({ aquariumId: selectedTank.id, category: 'tpa' }); setSection('Rotina'); }}>Ver rotina</button></div>
+            </section>
+            <section className="panel page-panel">
+              <div className="panel-heading"><div><h3><Thermometer size={18}/> Parâmetros mais recentes</h3><p>{latestTankTest ? 'Medição de ' + new Date(latestTankTest.tested_at).toLocaleString('pt-BR') : 'Ainda não há medições registradas para este aquário'}</p></div><Droplets size={20}/></div>
+              <div className="parameter-grid tank-detail-parameters">
+                <div><Thermometer size={16}/><span>Temperatura</span><strong>{latestTankTest?.temperature ?? (selectedTank.temperature !== '—' ? selectedTank.temperature : 'Sem registro')}{latestTankTest?.temperature !== null && latestTankTest?.temperature !== undefined ? ' °C' : ''}</strong></div>
+                <div><Activity size={16}/><span>pH</span><strong>{latestTankTest?.ph ?? (selectedTank.ph !== '—' ? selectedTank.ph : 'Sem registro')}</strong></div>
+                <div><span>Amônia</span><strong>{latestTankTest?.ammonia ?? '—'}{latestTankTest?.ammonia !== null && latestTankTest?.ammonia !== undefined ? ' mg/L' : ''}</strong></div>
+                <div><span>Nitrito</span><strong>{latestTankTest?.nitrite ?? '—'}{latestTankTest?.nitrite !== null && latestTankTest?.nitrite !== undefined ? ' mg/L' : ''}</strong></div>
+                <div><span>Nitrato</span><strong>{latestTankTest?.nitrate ?? '—'}{latestTankTest?.nitrate !== null && latestTankTest?.nitrate !== undefined ? ' mg/L' : ''}</strong></div>
+              </div>
+              {latestTankTest?.notes && <p className="note">{latestTankTest.notes}</p>}
+              <button type="button" className="text-button" onClick={() => { setWaterForm(current => ({ ...current, aquariumId: selectedTank.id })); setSection('Qualidade da água'); }}>Abrir histórico completo da água <ChevronRight size={15}/></button>
+            </section>
+            <section className="panel page-panel">
+              <div className="panel-heading"><div><h3><Fish size={18}/> Peixes deste aquário</h3><p>{selectedTankFish.length} cadastro(s)</p></div></div>
+              {selectedTankFish.length ? <div className="fish-table">{selectedTankFish.map(fish => <div className="table-row" key={fish.id}><div className="fish-name"><div className="fish-avatar"><Fish size={17}/></div><strong>{fish.name}</strong></div><span>{fish.species}</span><strong>{fish.count} un.</strong></div>)}</div> : <Empty title="Nenhum peixe vinculado" text="Cadastre peixes e associe-os a este aquário para vê-los aqui."/>}
+            </section>
+            <section className="panel page-panel">
+              <div className="panel-heading"><div><h3><CalendarDays size={18}/> Cuidados e tarefas</h3><p>Rotinas associadas a este aquário</p></div><button type="button" className="text-button" onClick={() => setSection('Rotina')}>Abrir rotina <ChevronRight size={15}/></button></div>
+              {selectedTankTasks.length ? <div className="task-list">{selectedTankTasks.slice(0,8).map(task => <div className="task-row" key={task.id}><span className="custom-check">{task.done ? <Check size={13}/> : <CalendarDays size={13}/>}</span><span className="task-copy"><strong>{task.title}</strong><small>{taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}{task.dueDate ? ' · ' + new Date(task.dueDate).toLocaleString('pt-BR') : ''} · {task.done ? 'Concluída' : 'Pendente'}</small>{task.detail && <small>{task.detail}</small>}</span></div>)}</div> : <Empty title="Nenhuma tarefa vinculada" text="Associe tarefas a este aquário para acompanhar TPA, alimentação e limpeza."/>}
+            </section>
+            <section className="panel page-panel">
+              <div className="panel-heading"><div><h3><Wrench size={18}/> Limpezas e manutenção</h3><p>Registros dos equipamentos vinculados</p></div><Wrench size={20}/></div>
+              {selectedTankMaintenance.length ? <div className="maintenance-history">{selectedTankMaintenance.slice(0,10).map(log => <small key={log.id}><strong>{selectedTankEquipment.find(item => item.id === log.equipment_id)?.name || 'Equipamento'}</strong> · {new Date(log.maintained_at + 'T12:00:00').toLocaleDateString('pt-BR')}{log.notes ? ' · ' + log.notes : ''}</small>)}</div> : <Empty title="Sem manutenções registradas" text="Quando registrar a limpeza ou manutenção de um equipamento deste aquário, ela aparecerá aqui."/>}
+            </section>
+            <section className="panel page-panel">
+              <div className="panel-heading"><div><h3><Stethoscope size={18}/> Observações e saúde</h3><p>Ocorrências registradas para este aquário</p></div></div>
+              {selectedTankHealth.length ? <div className="health-record-list">{selectedTankHealth.slice(0,8).map(record => <article className="health-record-card" key={record.id}><strong>{record.fish_name || 'Peixe não identificado'}</strong><small>{new Date(record.recorded_at).toLocaleString('pt-BR')} · {record.status || 'Em observação'}</small><p>{record.symptoms}</p>{record.notes && <p>{record.notes}</p>}</article>)}</div> : <Empty title="Nenhuma ocorrência registrada" text="As observações de saúde e cuidados dos peixes aparecerão nesta área."/>}
+            </section>
+            {selectedTankPhotos.length > 0 && <section className="panel page-panel"><div className="panel-heading"><div><h3><Camera size={18}/> Diário de fotos</h3><p>{selectedTankPhotos.length} registro(s)</p></div></div><div className="tank-detail-photo-grid">{selectedTankPhotos.slice(0,6).map(photo => <figure key={photo.id}><img src={photo.signedUrl} alt={photo.caption || 'Foto do aquário'}/><figcaption>{photo.caption || 'Registro visual'} · {new Date(photo.taken_at + 'T12:00:00').toLocaleDateString('pt-BR')}</figcaption></figure>)}</div></section>}
+          </section> : <section className="panel page-panel"><Empty title="Aquário não encontrado" text="Volte à lista e selecione um aquário cadastrado."/></section>)}
 
           {section === 'Meus peixes' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Cadastro de peixes</h3><p>Pesquise e acompanhe seus animais</p></div><div className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar peixe..."/></div></div><div className="fish-table"><div className="table-head"><span>PEIXE / VARIEDADE</span><span>ESPÉCIE</span><span>AQUÁRIO</span><span>QUANTIDADE</span></div>{filteredFish.map(f => <div className="table-row" key={f.id}><div className="fish-name"><div className="fish-avatar"><Fish size={19}/></div><strong>{f.name}</strong></div><span>{f.species}</span><span>{f.tank}</span><div className="fish-count-actions"><strong>{f.count}</strong><button type="button" className="text-button" onClick={() => editFish(f)}><Pencil size={14}/> Editar</button><button type="button" className="danger-icon-button" onClick={() => deleteFish(f)} aria-label="Excluir peixe" title="Excluir peixe"><Trash2 size={14}/></button></div></div>)}{!filteredFish.length && <Empty title="Nenhum peixe encontrado" text="Tente outro termo de busca ou cadastre um peixe."/>}</div></section>}
 
