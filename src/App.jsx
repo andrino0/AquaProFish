@@ -229,7 +229,6 @@ function Dashboard({ user, onSignOut }) {
   }
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
     let active = true;
     async function checkForUpdates() {
       setCheckingUpdate(true);
