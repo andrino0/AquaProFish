@@ -451,9 +451,14 @@ function Dashboard({ user, onSignOut }) {
   }
 
   useEffect(() => {
-    // Verifica atualizações tanto no site quanto no APK Android.
+    // Verifica atualizações ao entrar e sempre que o app volta ao primeiro plano.
     let active = true;
+    let checking = false;
+    let appStateListener = null;
+
     async function checkForUpdates() {
+      if (!active || checking) return;
+      checking = true;
       setCheckingUpdate(true);
       setUpdateCheckMessage('');
       try {
@@ -463,6 +468,8 @@ function Dashboard({ user, onSignOut }) {
         });
         if (!response.ok) throw new Error('Não foi possível consultar a versão mais recente.');
         const release = await response.json();
+        const hasApk = (release.assets || []).some(asset => asset.name === 'AquaProFish.apk' && asset.state === 'uploaded');
+        if (!hasApk) throw new Error('O APK mais recente ainda não está disponível para download.');
         const versionText = String(release.body || '').match(/Versão: ([0-9.]+)/i);
         const latest = versionText?.[1] || '';
         const newer = latest && isVersionNewer(latest, APP_VERSION);
@@ -473,11 +480,31 @@ function Dashboard({ user, onSignOut }) {
       } catch (error) {
         if (active) setUpdateCheckMessage('Não foi possível verificar agora. Tente novamente mais tarde.');
       } finally {
+        checking = false;
         if (active) setCheckingUpdate(false);
       }
     }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') checkForUpdates();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.addListener('appStateChange', state => {
+        if (state.isActive) checkForUpdates();
+      }).then(listener => {
+        if (active) appStateListener = listener;
+        else listener.remove();
+      }).catch(error => console.warn('AquaProFish: não foi possível acompanhar o retorno ao app:', error));
+    }
+
     checkForUpdates();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      appStateListener?.remove();
+    };
   }, []);
 
   useEffect(() => {
