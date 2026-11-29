@@ -12,7 +12,7 @@ export default function PWAInstallButton({ variant = 'default' }) {
 
   return (
     <div className={'pwa-install-wrap pwa-install-' + variant}>
-      <a className={buttonClass} href={APK_DOWNLOAD_URL} aria-label={`Baixar o aplicativo AquaProFish versão ${APP_VERSION}`}>
+      <a className={buttonClass} href={APK_DOWNLOAD_URL} aria-label={`Baixar o aplicativo AquaProFish versão ${APP_VERSION}`} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2}}>
         <span style={{display:'block'}}>Baixe o APP aqui!!!</span>
         <small style={{display:'block',marginTop:2,fontSize:10,lineHeight:1.2,opacity:0.82,fontWeight:400}}>Versão {APP_VERSION}</small>
       </a>
