@@ -2,7 +2,7 @@ name: Build AquaProFish APK
 
 on:
   push:
-    branches: ["desenvolvimento/2.0.0", "release/aquaprofish-2.0.1-completo", "release/aquaprofish-2.0.2-completo"]
+    branches: ["desenvolvimento/2.0.0", "release/aquaprofish-2.0.1-completo", "release/aquaprofish-2.0.2-completo", "release/aquaprofish-2.0.3-completo"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,8 @@ jobs:
             echo "VITE_APP_VERSION=2.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
             echo "VITE_APP_VERSION=2.0.2" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.3-completo" ]]; then
+            echo "VITE_APP_VERSION=2.0.3" >> "$GITHUB_ENV"
           else
             echo "VITE_APP_VERSION=2.0.1" >> "$GITHUB_ENV"
           fi
@@ -87,6 +89,9 @@ jobs:
           elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
             APP_VERSION="2.0.2"
             VERSION_CODE=$((70000 + GITHUB_RUN_NUMBER))
+          elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.3-completo" ]]; then
+            APP_VERSION="2.0.3"
+            VERSION_CODE=$((80000 + GITHUB_RUN_NUMBER))
           else
             APP_VERSION="2.0.1"
             VERSION_CODE=$((60000 + GITHUB_RUN_NUMBER))
@@ -240,6 +245,18 @@ jobs:
         with:
           tag_name: apk-2.0.1-test
           name: AquaProFish 2.0.1 - validação completa
+          prerelease: true
+          body_path: release-notes.md
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: AquaProFish.apk
+      - name: Publish AquaProFish 2.0.3 with Android safe-area fix
+        if: github.ref == 'refs/heads/release/aquaprofish-2.0.3-completo'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: AquaProFish - APK mais recente
           prerelease: true
           body_path: release-notes.md
           make_latest: false
