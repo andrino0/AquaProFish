@@ -473,3 +473,13 @@
   top: env(safe-area-inset-top, 0px);
   bottom: env(safe-area-inset-bottom, 0px);
 }
+
+
+/* Mantém o sininho visível e acessível em telas estreitas. */
+@media (max-width: 760px) {
+  .top-actions { flex-shrink: 0; gap: 8px; }
+  .top-actions .status-pill,
+  .top-actions .avatar.small { display: none; }
+  .top-actions .icon-button { min-width: 38px; min-height: 38px; }
+  .topbar { gap: 8px; }
+}
