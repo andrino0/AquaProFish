@@ -1658,7 +1658,7 @@ function Dashboard({ user, onSignOut }) {
                 <a className="guia-morales-button" href="https://guppymorales.netlify.app/" target="_blank" rel="noopener noreferrer">Conhecer e adquirir o guia <ChevronRight size={17}/></a>
               </div>
             </section>}
-        <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>
+        {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>}
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span>{Capacitor.isNativePlatform() && <span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span>}<span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
       </main>
 
