@@ -451,8 +451,7 @@ function Dashboard({ user, onSignOut }) {
   }
 
   useEffect(() => {
-    // A verificação com botão de download fica somente na versão web; no APK os avisos serão por push.
-    if (Capacitor.isNativePlatform()) return;
+    // Verifica atualizações tanto no site quanto no APK Android.
     let active = true;
     async function checkForUpdates() {
       setCheckingUpdate(true);
@@ -1444,11 +1443,12 @@ function Dashboard({ user, onSignOut }) {
           <div className="breadcrumb">AquaProFish <ChevronRight size={14}/> <strong>{section}</strong></div>
           <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><div style={{ position: 'relative' }}>
               <button type="button" className="icon-button" aria-label="Abrir central de lembretes" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)} style={{ position: 'relative' }}>
-                <Bell size={19}/>{taskNotifications.length > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length}</span>}
+                <Bell size={19}/>{(taskNotifications.length + (availableVersion ? 1 : 0)) > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length + (availableVersion ? 1 : 0)}</span>}
               </button>
               {notificationsOpen && <section role="dialog" aria-label="Central de lembretes" style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', zIndex: 1000, width: 'min(340px, calc(100vw - 32px))', maxHeight: 420, overflowY: 'auto', padding: 16, borderRadius: 14, background: 'var(--panel, #102536)', color: 'var(--text, #fff)', border: '1px solid var(--border, #294253)', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Lembretes da rotina</strong><button type="button" className="icon-button" aria-label="Fechar lembretes" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
-                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes, elas aparecerão aqui.</p>}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Notificações</strong><button type="button" className="icon-button" aria-label="Fechar notificações" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
+                {availableVersion && <div style={{ display: 'grid', gap: 6, marginBottom: 10, padding: 11, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'rgba(34,197,94,.10)' }}><strong>Nova versão {availableVersion} disponível!</strong><small>Atualize o AquaProFish para receber as novidades e correções.</small><a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent, #42c5d9)', fontWeight: 700 }}>Baixar atualização</a></div>}
+                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : !availableVersion ? <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes ou uma atualização, elas aparecerão aqui.</p> : null}
               </section>}
             </div><div className="avatar small">{avatarInitial}</div></div>
         </header>
@@ -1715,7 +1715,7 @@ function Dashboard({ user, onSignOut }) {
             </article>
             <article className="panel settings-card">
               <div className="panel-heading"><div><h3>Sobre o AquaProFish</h3><p>Gestão • Criação • Comunidade</p></div><Heart size={20}/></div>
-              <div className="settings-about"><span>Desenvolvedor</span><strong>Andrino Morales Botelho</strong><span>Versão instalada</span><strong>{APP_VERSION} • 2026</strong></div>{!Capacitor.isNativePlatform() && updateCheckMessage && <p className="settings-message" role="status">{updateCheckMessage}</p>}{!Capacitor.isNativePlatform() && availableVersion && <p className="settings-message" role="status">Nova versão {availableVersion} disponível! <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">Baixar agora</a></p>}
+              <div className="settings-about"><span>Desenvolvedor</span><strong>Andrino Morales Botelho</strong><span>Versão instalada</span><strong>{APP_VERSION} • 2026</strong></div>{checkingUpdate && <p className="settings-message" role="status">Verificando atualizações...</p>}{updateCheckMessage && <p className="settings-message" role="status">{updateCheckMessage}</p>}{availableVersion && <p className="settings-message" role="status">Nova versão {availableVersion} disponível! <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">Baixar agora</a></p>}
               <button type="button" className="auth-logout settings-signout" onClick={onSignOut}>Sair da minha conta</button>
             </article>
           </section>}
