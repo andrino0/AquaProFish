@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { supabase } from './lib/supabase.js';
 
 const APP_URL = 'https://andrino0.github.io/AquaProFish/';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.4';
 
 export default function Auth() {
   const [mode, setMode] = useState('login');
@@ -84,7 +85,10 @@ export default function Auth() {
         <button className="auth-link" type="button" onClick={resendConfirmation} disabled={busy}>Reenviar e-mail de confirmação</button>
       </>}
       <div className="auth-switch">{mode === 'signup' ? 'Já tem uma conta?' : 'Ainda não tem uma conta?'} <button type="button" onClick={()=>{setMode(mode==='signup'?'login':'signup');setError('');setMessage('');}}>{mode === 'signup' ? 'Entrar' : 'Criar conta'}</button></div>
-      <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative">Baixe o APP aqui!!!</a>
+      <div style={{textAlign:'center'}}>
+        <a href="https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk" className="app-download-alternative">Baixe o APP aqui!!!</a>
+        <small style={{display:'block',marginTop:4,fontSize:11,opacity:0.78}}>Versão {APP_VERSION}</small>
+      </div>
       <p className="auth-foot">Sua conta é protegida pelo Supabase. Nunca compartilhe sua senha.</p>
     </section>
   </main>;
