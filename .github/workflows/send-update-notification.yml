@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       new_version:
-        description: "Nova versão disponível (ex.: 2.0.6)"
+        description: "Nova versão disponível (ex.: 2.0.8)"
         required: true
         type: string
 
@@ -18,7 +18,7 @@ jobs:
       - name: Send push notification to all subscribed devices
         env:
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-          ONESIGNAL_APP_ID: 4b3f8cd1-c5fb-4406-aaf4-1b7ddeda6c27
+          ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
           NEW_VERSION: ${{ inputs.new_version }}
         run: |
           set -euo pipefail
@@ -33,7 +33,7 @@ jobs:
               app_id: $app_id,
               target_channel: "push",
               headings: { pt: "AquaProFish: atualização disponível" },
-              contents: { pt: ("A versão " + $version + " já está disponível. Atualize para aproveitar as novidades.") },
+              contents: { pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização.") },
               url: "https://is.gd/baixaraquapro"
             }' > payload.json
           curl --fail-with-body --silent --show-error \
