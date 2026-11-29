@@ -1820,7 +1820,7 @@ function App() {
     async function configurePushNotifications() {
       try {
         if (!oneSignalInitPromise.current) {
-          oneSignalInitPromise.current = OneSignal.initialize('4b3f8cd1-c5fb-4406-aaf4-1b7ddeda6c27');
+          oneSignalInitPromise.current = OneSignal.initialize('1a72fe1c-2b6c-405a-b018-c0e9b1b9acba');
         }
         await oneSignalInitPromise.current;
         if (!active) return;
