@@ -173,18 +173,89 @@ function compareFishCompatibility(first, second) {
 }
 
 function CompatibilityWishlist({ userId, tanks, fishList }) {
-  const storageKey = 'aquaprofish-wishlist-' + userId;
-  const [wishlist, setWishlist] = useState(() => readStore(storageKey, []));
+  const legacyKey = 'aquaprofish-wishlist-' + userId;
+  const migrationKey = legacyKey + '-cloud-migrated';
+  const [wishlist, setWishlist] = useState([]);
   const [selectedTankId, setSelectedTankId] = useState(tanks[0]?.id || '');
   const [compareSpecies, setCompareSpecies] = useState('Guppy');
   const [compareCustomSpecies, setCompareCustomSpecies] = useState('');
   const [wishSpecies, setWishSpecies] = useState('Guppy');
   const [wishCustomSpecies, setWishCustomSpecies] = useState('');
   const [wishNote, setWishNote] = useState('');
+  const [wishlistLoading, setWishlistLoading] = useState(true);
+  const [wishlistSaving, setWishlistSaving] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('Conectando à sincronização…');
+
+  function mapCloudWish(row) {
+    return { id: row.id, species: row.species, note: row.note || '', createdAt: row.created_at };
+  }
+
+  async function loadCloudWishlist(showLoading = false) {
+    if (showLoading) setWishlistLoading(true);
+    const { data, error } = await supabase
+      .from('wishlist_fish')
+      .select('id,species,note,created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    let rows = data || [];
+    if (!localStorage.getItem(migrationKey)) {
+      const legacy = readStore(legacyKey, []);
+      if (rows.length === 0 && legacy.length) {
+        const imported = legacy
+          .filter(item => item?.species)
+          .map(item => ({
+            user_id: userId,
+            species: String(item.species).slice(0, 120),
+            note: String(item.note || '').slice(0, 1000) || null,
+            created_at: item.createdAt || new Date().toISOString()
+          }));
+        if (imported.length) {
+          const { data: inserted, error: insertError } = await supabase
+            .from('wishlist_fish')
+            .insert(imported)
+            .select('id,species,note,created_at');
+          if (insertError) throw insertError;
+          rows = inserted || [];
+        }
+      }
+      localStorage.setItem(migrationKey, '1');
+    }
+    setWishlist(rows.map(mapCloudWish));
+    setSyncMessage('Sincronizada com sua conta');
+  }
 
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(wishlist)); } catch {}
-  }, [storageKey, wishlist]);
+    let active = true;
+    async function initialize() {
+      try {
+        await loadCloudWishlist(true);
+      } catch (error) {
+        if (active) setSyncMessage('Não foi possível sincronizar. Verifique sua conexão e tente novamente.');
+      } finally {
+        if (active) setWishlistLoading(false);
+      }
+    }
+    initialize();
+
+    const channel = supabase
+      .channel('wishlist-fish-' + userId)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'wishlist_fish',
+        filter: 'user_id=eq.' + userId
+      }, async () => {
+        try { await loadCloudWishlist(false); } catch {}
+      })
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (!tanks.some(tank => String(tank.id) === String(selectedTankId))) {
@@ -201,13 +272,46 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
     result: compareFishCompatibility(selectedName, fish.species)
   }));
 
-  function addWish(event) {
+  async function addWish(event) {
     event.preventDefault();
-    if (!wishName) return;
-    setWishlist(current => [{ id: Date.now(), species: wishName, note: wishNote.trim(), createdAt: new Date().toISOString() }, ...current]);
+    if (!wishName || wishlistSaving) return;
+    setWishlistSaving(true);
+    setSyncMessage('Salvando na nuvem…');
+    const { data, error } = await supabase
+      .from('wishlist_fish')
+      .insert({
+        user_id: userId,
+        species: wishName.slice(0, 120),
+        note: wishNote.trim().slice(0, 1000) || null
+      })
+      .select('id,species,note,created_at')
+      .single();
+    setWishlistSaving(false);
+    if (error) {
+      setSyncMessage('Não foi possível salvar. Tente novamente.');
+      return;
+    }
+    setWishlist(current => [mapCloudWish(data), ...current.filter(item => item.id !== data.id)]);
+    setSyncMessage('Salvo e sincronizado com sua conta');
     setWishNote('');
     setWishCustomSpecies('');
     setWishSpecies('Guppy');
+  }
+
+  async function removeWish(id) {
+    const previous = wishlist;
+    setWishlist(current => current.filter(item => item.id !== id));
+    const { error } = await supabase
+      .from('wishlist_fish')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId);
+    if (error) {
+      setWishlist(previous);
+      setSyncMessage('Não foi possível remover. Tente novamente.');
+    } else {
+      setSyncMessage('Alteração sincronizada com sua conta');
+    }
   }
 
   return (
@@ -232,15 +336,15 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
       </section>
 
       <section className="panel wishlist-panel">
-        <div className="panel-heading"><div><h3><Heart size={19}/> Lista de desejos</h3><p>Guarde os peixes que pretende adquirir futuramente.</p></div><span className="count-label">{wishlist.length} salvo(s)</span></div>
+        <div className="panel-heading"><div><h3><Heart size={19}/> Lista de desejos</h3><p>Seus peixes desejados acompanham sua conta em todos os dispositivos.</p></div><span className="count-label">{wishlist.length} salvo(s)</span></div>
         <form className="wishlist-form" onSubmit={addWish}>
           <label className="field"><span>Peixe desejado</span><select value={wishSpecies} onChange={event => setWishSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
           {wishSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={wishCustomSpecies} onChange={event => setWishCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
           <label className="field"><span>Observações (opcional)</span><input value={wishNote} onChange={event => setWishNote(event.target.value)} placeholder="Ex.: procurar variedade, preço ou tamanho"/></label>
-          <button className="primary-button" type="submit" disabled={!wishName}> <Plus size={17}/> Adicionar à lista</button>
+          <button className="primary-button" type="submit" disabled={!wishName || wishlistSaving}>{wishlistSaving ? 'Salvando…' : <><Plus size={17}/> Adicionar à lista</>}</button>
         </form>
-        {wishlist.length ? <div className="wishlist-list">{wishlist.map(item => <article className="wishlist-item" key={item.id}><div className="wishlist-fish-icon"><Fish size={18}/></div><div className="wishlist-item-copy"><strong>{item.species}</strong>{item.note && <small>{item.note}</small>}<small>Adicionado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</small></div><button type="button" className="danger-icon-button" aria-label={'Remover ' + item.species + ' da lista'} onClick={() => setWishlist(current => current.filter(wish => wish.id !== item.id))}><Trash2 size={16}/></button></article>)}</div> : <Empty title="Sua lista está vazia" text="Adicione aqui os peixes que gostaria de ter no futuro."/>}
-        <p className="note">Por enquanto, a lista fica salva neste aparelho e navegador, vinculada ao seu usuário. Ela ainda não sincroniza entre dispositivos.</p>
+        {wishlistLoading ? <p className="note">Carregando sua lista sincronizada…</p> : wishlist.length ? <div className="wishlist-list">{wishlist.map(item => <article className="wishlist-item" key={item.id}><div className="wishlist-fish-icon"><Fish size={18}/></div><div className="wishlist-item-copy"><strong>{item.species}</strong>{item.note && <small>{item.note}</small>}<small>Adicionado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</small></div><button type="button" className="danger-icon-button" aria-label={'Remover ' + item.species + ' da lista'} onClick={() => removeWish(item.id)}><Trash2 size={16}/></button></article>)}</div> : <Empty title="Sua lista está vazia" text="Adicione aqui os peixes que gostaria de ter no futuro."/>}
+        <p className="note wishlist-sync-status"><span className="sync-dot"/> {syncMessage} · seus dados são privados e só você pode acessá-los.</p>
       </section>
     </section>
   );
