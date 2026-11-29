@@ -495,8 +495,8 @@ function Dashboard({ user, onSignOut }) {
 
   useEffect(() => {
     let active = true;
-    async function loadWorkspace() {
-      setDataLoading(true);
+    async function loadWorkspace(showLoading = true) {
+      if (showLoading) setDataLoading(true);
       const [tankResult, fishResult, taskResult, postResult, profileResult, likeResult, commentResult, waterResult, breedingResult, fryResult, healthResult, equipmentResult, expenseResult, photoJournalResult, maintenanceResult] = await Promise.all([
         supabase.from('aquariums').select('*').order('created_at', { ascending: false }),
         supabase.from('fish').select('*').order('created_at', { ascending: false }),
@@ -564,10 +564,37 @@ function Dashboard({ user, onSignOut }) {
         setPhotoEntries(journalWithUrls);
         setSaveError('');
       }
-      if (active) setDataLoading(false);
+      if (active && showLoading) setDataLoading(false);
     }
     loadWorkspace();
-    return () => { active = false; };
+
+    // Mantém os dados pessoais e a comunidade atualizados em outros aparelhos.
+    // O RLS do Supabase limita os eventos pessoais aos registros que o usuário pode acessar.
+    const realtimeTables = [
+      'aquariums', 'fish', 'tasks', 'posts', 'profiles', 'post_likes',
+      'post_comments', 'water_tests', 'breeding_batches', 'fry_observations',
+      'health_records', 'equipment', 'expenses', 'photo_journal',
+      'equipment_maintenance'
+    ];
+    let refreshTimer = null;
+    let channel = supabase.channel('aquaprofish-workspace-' + user.id);
+    realtimeTables.forEach(table => {
+      channel = channel.on('postgres_changes', {
+        event: '*', schema: 'public', table
+      }, () => {
+        if (refreshTimer) window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+          if (active) loadWorkspace(false);
+        }, 350);
+      });
+    });
+    channel.subscribe();
+
+    return () => {
+      active = false;
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      supabase.removeChannel(channel);
+    };
   }, [user?.id]);
   const [query, setQuery] = useState('');
   const [taskFilter, setTaskFilter] = useState('all');
@@ -1126,7 +1153,7 @@ function Dashboard({ user, onSignOut }) {
     setBackupBusy(true);
     setSettingsMessage('');
     try {
-      const [aquariums, fish, taskRows, postRows, likes, comments, waterTestRows, breedingRows, fryRows, healthRows, equipmentRows, expenseRows, photoJournalRows, maintenanceRows] = await Promise.all([
+      const [aquariums, fish, taskRows, postRows, likes, comments, waterTestRows, breedingRows, fryRows, healthRows, equipmentRows, expenseRows, photoJournalRows, maintenanceRows, wishlistRows] = await Promise.all([
         supabase.from('aquariums').select('*').eq('user_id', user.id),
         supabase.from('fish').select('*').eq('user_id', user.id),
         supabase.from('tasks').select('*').eq('user_id', user.id),
@@ -1140,9 +1167,10 @@ function Dashboard({ user, onSignOut }) {
         supabase.from('equipment').select('*').eq('user_id', user.id),
         supabase.from('expenses').select('*').eq('user_id', user.id),
         supabase.from('photo_journal').select('*').eq('user_id', user.id),
-        supabase.from('equipment_maintenance').select('*').eq('user_id', user.id)
+        supabase.from('equipment_maintenance').select('*').eq('user_id', user.id),
+        supabase.from('wishlist_fish').select('*').eq('user_id', user.id)
       ]);
-      const failed = [aquariums, fish, taskRows, postRows, likes, comments, waterTestRows, breedingRows, fryRows, healthRows, equipmentRows, expenseRows, photoJournalRows, maintenanceRows].find(result => result.error);
+      const failed = [aquariums, fish, taskRows, postRows, likes, comments, waterTestRows, breedingRows, fryRows, healthRows, equipmentRows, expenseRows, photoJournalRows, maintenanceRows, wishlistRows].find(result => result.error);
       if (failed) throw failed.error;
       const backup = {
         app: 'AquaProFish',
@@ -1157,6 +1185,7 @@ function Dashboard({ user, onSignOut }) {
           posts: postRows.data || [],
           post_likes: likes.data || [],
           post_comments: comments.data || [],
+          wishlist_fish: wishlistRows.data || [],
           water_tests: waterTestRows.data || [],
           breeding_batches: breedingRows.data || [],
           fry_observations: fryRows.data || [], health_records: healthRows.data || [], equipment: equipmentRows.data || [], expenses: expenseRows.data || [], photo_journal: photoJournalRows.data || [], equipment_maintenance: maintenanceRows.data || []
@@ -1251,6 +1280,7 @@ function Dashboard({ user, onSignOut }) {
       const maintenanceRows = pickRows(data.equipment_maintenance, ['id','equipment_id','maintained_at','notes','created_at']);
       const expenseRows = pickRows(data.expenses, ['id','aquarium_id','equipment_id','description','category','amount','spent_at','notes','created_at']);
       const photoJournalRows = pickRows(data.photo_journal, ['id','aquarium_id','image_path','caption','taken_at','created_at']);
+      const wishlistRows = pickRows(data.wishlist_fish, ['id','species','note','created_at']);
       const postRows = pickRows(data.posts, ['id','content','image_url','created_at','likes']);
       const validIds = rows => rows.filter(row => row.id && row.id !== 'undefined');
       const restore = async (table, rows, conflict = 'id') => {
@@ -1268,6 +1298,7 @@ function Dashboard({ user, onSignOut }) {
       await restore('equipment_maintenance', validIds(maintenanceRows));
       await restore('expenses', validIds(expenseRows));
       await restore('photo_journal', validIds(photoJournalRows));
+      await restore('wishlist_fish', validIds(wishlistRows));
       await restore('tasks', validIds(taskRows));
       await restore('posts', validIds(postRows));
       const postIds = [...new Set([
