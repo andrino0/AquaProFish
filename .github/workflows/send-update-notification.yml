@@ -52,7 +52,7 @@ jobs:
             '{
               app_id: $app_id,
               target_channel: "push",
-              included_segments: ["Subscribed Users"],
+              filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
               headings: { pt: "AquaProFish: atualização disponível" },
               contents: { pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização.") },
               url: "https://is.gd/baixaraquapro"
