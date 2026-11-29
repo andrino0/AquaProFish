@@ -458,3 +458,6 @@
 .wishlist-item-copy strong{color:#e7f5fb;font-size:13px}
 .wishlist-item-copy small{color:#8eacbd;font-size:10px;line-height:1.4}
 @media(max-width:640px){.compatibility-intro{align-items:flex-start;padding:16px}.compatibility-intro h2{font-size:17px}.compatibility-controls,.wishlist-form{grid-template-columns:1fr}.compatibility-panel,.wishlist-panel{padding:15px}.compatibility-existing{align-items:flex-start;flex-direction:column;gap:4px}.wishlist-form .primary-button{width:100%;justify-content:center}}
+
+.wishlist-sync-status{display:flex;align-items:center;gap:7px}
+.wishlist-sync-status .sync-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#48c99b;box-shadow:0 0 0 3px rgba(72,201,155,.12)}
