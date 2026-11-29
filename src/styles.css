@@ -461,3 +461,15 @@
 
 .wishlist-sync-status{display:flex;align-items:center;gap:7px}
 .wishlist-sync-status .sync-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#48c99b;box-shadow:0 0 0 3px rgba(72,201,155,.12)}
+
+
+/* SAFE AREA GLOBAL: respeita a barra de status/notch e a área inferior do Android/iOS.
+   Manter esta regra em todas as versões para não deixar o cabeçalho sob hora, câmera ou bateria. */
+.app-shell {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sidebar {
+  top: env(safe-area-inset-top, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+}
