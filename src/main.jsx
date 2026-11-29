@@ -25,25 +25,6 @@ if (Capacitor.isNativePlatform()) {
   void StatusBar.setBackgroundColor({ color: '#081927' }).catch(() => {});
 }
 
-// Inicializa o OneSignal no APK e solicita autorização para receber notificações.
-if (Capacitor.isNativePlatform()) {
-  void (async () => {
-    try {
-      await OneSignal.initialize(ONESIGNAL_APP_ID);
-      const permissionGranted = await OneSignal.Notifications.requestPermission(true);
-
-      if (permissionGranted) {
-        await OneSignal.User.pushSubscription.optIn();
-        console.info('AquaProFish: notificações autorizadas e inscrição ativada.');
-      } else {
-        console.info('AquaProFish: permissão de notificações não concedida.');
-      }
-    } catch (error) {
-      console.warn('AquaProFish: não foi possível ativar as notificações:', error);
-    }
-  })();
-}
-
 // Registra o service worker para permitir instalar o AquaProFish pelo navegador.
 if ('serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
   window.addEventListener('load', () => {
@@ -53,8 +34,45 @@ if ('serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
   });
 }
 
-createRoot(document.getElementById('root')).render(
+// Inicializa o OneSignal antes de montar o React para evitar corrida
+// entre o login do usuário e a inicialização do SDK.
+async function startAquaProFish() {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await OneSignal.initialize(ONESIGNAL_APP_ID);
+      console.info('AquaProFish: OneSignal inicializado.');
+
+      // A interface já pode ser montada; a permissão é solicitada em seguida.
+      createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
 );
+
+      try {
+        const permissionGranted = await OneSignal.Notifications.requestPermission(true);
+        if (permissionGranted) {
+          await OneSignal.User.pushSubscription.optIn();
+          const subscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
+          console.info('AquaProFish: inscrição push:', subscriptionId ? 'registrada' : 'aguardando token');
+        } else {
+          console.info('AquaProFish: permissão de notificações não concedida.');
+        }
+      } catch (error) {
+        console.warn('AquaProFish: não foi possível ativar as notificações:', error);
+      }
+      return;
+    } catch (error) {
+      console.warn('AquaProFish: falha ao inicializar OneSignal:', error);
+    }
+  }
+
+  createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+}
+
+void startAquaProFish();
