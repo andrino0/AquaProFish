@@ -417,19 +417,24 @@ function Dashboard({ user, onSignOut }) {
   const [confirmDialog, setConfirmDialog] = useState(null);
   const confirmResolver = useRef(null);
 
+  // A central de lembretes deve listar TODAS as rotinas ainda não concluídas,
+  // inclusive as que não têm prazo definido. Assim, nenhuma tarefa pendente fica invisível.
   const taskNotifications = tasks
-    .filter(task => !task.done && task.dueDate)
+    .filter(task => !task.done)
     .map(task => {
-      const due = new Date(task.dueDate);
+      const due = task.dueDate ? new Date(task.dueDate) : null;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const dueDay = new Date(due);
-      dueDay.setHours(0, 0, 0, 0);
-      const days = Math.round((dueDay.getTime() - today.getTime()) / 86400000);
+      const dueDay = due && !Number.isNaN(due.getTime()) ? new Date(due) : null;
+      if (dueDay) dueDay.setHours(0, 0, 0, 0);
+      const days = dueDay ? Math.round((dueDay.getTime() - today.getTime()) / 86400000) : null;
       return { ...task, due, days };
     })
-    .filter(task => task.days <= 7)
-    .sort((a, b) => a.due - b.due);
+    .sort((a, b) => {
+      if (!a.due) return 1;
+      if (!b.due) return -1;
+      return a.due - b.due;
+    });
 
   function confirmAction(message) {
     return new Promise(resolve => {
@@ -1443,7 +1448,7 @@ function Dashboard({ user, onSignOut }) {
               </button>
               {notificationsOpen && <section role="dialog" aria-label="Central de lembretes" style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', zIndex: 1000, width: 'min(340px, calc(100vw - 32px))', maxHeight: 420, overflowY: 'auto', padding: 16, borderRadius: 14, background: 'var(--panel, #102536)', color: 'var(--text, #fff)', border: '1px solid var(--border, #294253)', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Lembretes da rotina</strong><button type="button" className="icon-button" aria-label="Fechar lembretes" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
-                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due.toLocaleDateString('pt-BR')} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes, elas aparecerão aqui.</p>}
+                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes, elas aparecerão aqui.</p>}
               </section>}
             </div><div className="avatar small">{avatarInitial}</div></div>
         </header>
