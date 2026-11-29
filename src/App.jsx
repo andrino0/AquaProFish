@@ -161,21 +161,7 @@ function Dashboard({ user, onSignOut }) {
     setSectionState(next);
   }
 
-  useEffect(() => {
-    const handleBack = () => {
-      if (mobileMenu) {
-        setMobileMenu(false);
-        return;
-      }
-      if (section !== 'Início') {
-        setSectionState('Início');
-        // Mantém uma entrada de início para que o próximo voltar saia normalmente.
-        window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
-      }
-    };
-    window.addEventListener('popstate', handleBack);
-    return () => window.removeEventListener('popstate', handleBack);
-  }, [section, mobileMenu]);
+
   const [tanks, setTanks] = useState(initialTanks);
   const [fishList, setFishList] = useState(initialFish);
   const [tasks, setTasks] = useState(initialTasks);
@@ -368,6 +354,22 @@ function Dashboard({ user, onSignOut }) {
   const [modal, setModal] = useState('');
   const [form, setForm] = useState({});
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  useEffect(() => {
+    const handleBack = () => {
+      if (mobileMenu) {
+        setMobileMenu(false);
+        return;
+      }
+      if (section !== 'Início') {
+        setSectionState('Início');
+        // Mantém uma entrada de início para que o próximo voltar saia normalmente.
+        window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
+      }
+    };
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, [section, mobileMenu]);
 
   const save = (value, setter) => setter(value);
 
