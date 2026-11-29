@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Set website version
-        run: echo "VITE_APP_VERSION=2.0.1" >> "$GITHUB_ENV"
+        run: echo "VITE_APP_VERSION=2.0.2" >> "$GITHUB_ENV"
       - name: Build
         run: npm run build
       - name: Setup Pages
