@@ -16,6 +16,7 @@
     "react-dom": "^18.3.1",
     "@supabase/supabase-js": "^2.57.0",
     "@capacitor/core": "^7.6.11",
+    "@capacitor/app": "^7.0.1",
     "@capacitor/android": "^7.6.11",
     "@onesignal/capacitor-plugin": "^1.2.3",
     "@capgo/capacitor-updater": "lts-v7"
