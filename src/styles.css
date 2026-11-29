@@ -421,3 +421,40 @@
 .guia-morales-price strong{margin:4px 0;color:#fff;font-size:25px;line-height:1.1}
 .guia-morales-price small{font-size:10px;color:#d0edf1}
 @media(max-width:600px){.guia-morales-card{align-items:stretch;flex-direction:column;gap:13px;margin:16px 0;padding:17px}.guia-morales-card h3{font-size:18px}.guia-morales-price{align-self:flex-start;min-width:0;padding:9px 14px}.guia-morales-price strong{font-size:21px}.guia-morales-button{width:100%;box-sizing:border-box}}
+
+
+/* Compatibilidade entre peixes e lista de desejos */
+.compatibility-layout{display:grid;gap:17px}
+.compatibility-intro{display:flex;align-items:center;gap:16px;padding:21px}
+.compatibility-intro-icon{width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center;border-radius:15px;background:#123d50;color:#70dfca}
+.compatibility-intro h2{margin:4px 0 5px;color:#f0f8fc;font:700 19px Outfit,sans-serif}
+.compatibility-intro p,.compatibility-panel .panel-heading p,.wishlist-panel .panel-heading p{margin:0;color:#9db8c8;font-size:12px;line-height:1.5}
+.compatibility-panel,.wishlist-panel{padding:20px}
+.compatibility-panel .panel-heading h3,.wishlist-panel .panel-heading h3{display:flex;align-items:center;gap:8px}
+.compatibility-controls,.wishlist-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+.compatibility-results{display:grid;gap:9px;margin-top:13px}
+.compatibility-existing{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#102c40;color:#e5f4fb;font-size:13px}
+.compatibility-existing span{color:#9bb8c9;font-size:11px}
+.compatibility-result{padding:13px;border:1px solid #31536a;border-left:4px solid #8aa5b5;border-radius:11px;background:#0b2131}
+.compatibility-result.good{border-left-color:#4ecb9b}
+.compatibility-result.caution{border-left-color:#e6b85c}
+.compatibility-result.unknown{border-left-color:#8aa5b5}
+.compatibility-result>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.compatibility-result strong{color:#eaf6fb;font-size:13px}
+.compatibility-status{color:#9edbc9;font-size:11px;font-weight:700}
+.compatibility-result.caution .compatibility-status{color:#f0ce83}
+.compatibility-result.unknown .compatibility-status{color:#b2c4d0}
+.compatibility-result p{margin:8px 0;color:#c1d4df;font-size:12px;line-height:1.5}
+.compatibility-result small{color:#829fb1;font-size:10px}
+.compatibility-empty{display:flex;align-items:center;gap:10px;padding:15px;border:1px dashed #31536a;border-radius:11px;color:#a8c0ce}
+.compatibility-empty p{margin:0;font-size:12px;line-height:1.5}
+.compatibility-disclaimer{margin:14px 0 0;padding:12px;border-radius:10px;background:#10293a;color:#9db7c6;font-size:11px;line-height:1.55}
+.wishlist-form{align-items:end}
+.wishlist-form .primary-button{min-height:42px;justify-self:start}
+.wishlist-list{display:grid;gap:8px;margin-top:15px}
+.wishlist-item{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #1b3a4e;border-radius:11px;background:#0a2030}
+.wishlist-fish-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#12394c;color:#72d8d0;flex:0 0 auto}
+.wishlist-item-copy{display:grid;gap:3px;flex:1;min-width:0}
+.wishlist-item-copy strong{color:#e7f5fb;font-size:13px}
+.wishlist-item-copy small{color:#8eacbd;font-size:10px;line-height:1.4}
+@media(max-width:640px){.compatibility-intro{align-items:flex-start;padding:16px}.compatibility-intro h2{font-size:17px}.compatibility-controls,.wishlist-form{grid-template-columns:1fr}.compatibility-panel,.wishlist-panel{padding:15px}.compatibility-existing{align-items:flex-start;flex-direction:column;gap:4px}.wishlist-form .primary-button{width:100%;justify-content:center}}
