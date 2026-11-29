@@ -2,11 +2,29 @@
 
 **Gestão • Criação • Comunidade**
 
-Primeira versão visual e funcional do AquaProFish, uma plataforma para aquaristas e criadores de peixes ornamentais.
+Aplicativo para aquaristas e criadores de peixes ornamentais, com versão web instalável (PWA) e aplicativo Android (APK).
+
+## Funcionalidades disponíveis
+
+- Cadastro e login de usuários com Supabase Auth.
+- Painel com resumo dos aquários, peixes e tarefas.
+- Cadastro e gerenciamento de aquários e peixes.
+- Rotina de alimentação, TPA e manutenção.
+- Registro da qualidade da água e histórico de testes.
+- Reprodução, crias e acompanhamento dos alevinos.
+- Registros de saúde dos peixes.
+- Equipamentos, manutenções e despesas.
+- Diário de fotos.
+- Comunidade com publicações, fotos, curtidas e comentários.
+- Guia de espécies, compatibilidade e lista de peixes desejados.
+- Calculadoras para apoiar o manejo.
+- Backup, exportação e importação de dados.
+- Contribuição voluntária via Pix e acesso ao Guia Morales para criação de GUPYs.
+- Notificações push no APK Android via OneSignal.
 
 ## Rodar localmente
 
-Requisitos: Node.js 18 ou superior.
+Requisitos: Node.js 20 ou superior.
 
 ```bash
 npm install
@@ -20,35 +38,31 @@ npm run build
 npm run preview
 ```
 
-## O que já existe nesta primeira etapa
+## Backend e configuração
 
-- Painel inicial com resumo dos aquários, peixes e tarefas.
-- Cadastro local de aquários.
-- Cadastro e pesquisa de peixes.
-- Lista de cuidados com marcação de tarefas concluídas.
-- Mural de comunidade em modo demonstração.
-- Guia inicial com guppy, betta, platy, espada e molinésia.
-- Layout responsivo para celular e computador.
-- Dados salvos no navegador com localStorage.
+O projeto utiliza Supabase para autenticação e persistência de dados. As variáveis públicas de conexão devem ser configuradas no ambiente de build, conforme a configuração do projeto. Nunca publique chaves secretas, especialmente a chave service role.
 
-## Importante: estado atual
+O aplicativo Android inicializa o OneSignal e solicita permissão de notificações. O site/PWA registra o service worker, mas ainda não possui integração completa de push web.
 
-Esta é uma **primeira versão de interface (MVP)**. Os dados ficam no navegador/dispositivo atual. Ainda não há cadastro real de usuários, sincronização entre dispositivos, mensagens privadas, upload de fotos, notificações automáticas ou comunidade online compartilhada.
+## Publicação
 
-Esses recursos serão conectados em uma próxima etapa com backend e banco de dados. Nenhuma chave secreta deve ser publicada neste repositório.
+- Site: https://andrino0.github.io/AquaProFish/
+- APK mais recente: https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk
+- Link curto do site: https://is.gd/aquapro
+- Link curto do APK: https://is.gd/baixaraquapro
 
-## Próximas etapas
+O workflow **Build AquaProFish APK** gera e publica o APK mais recente quando há alterações na branch `main`. Após a conclusão bem-sucedida da publicação, o workflow **Send AquaProFish update notification to all users** envia automaticamente uma notificação aos dispositivos inscritos no OneSignal. Também é possível executá-lo manualmente.
 
-1. Criar identidade visual final e ícones do aplicativo.
-2. Configurar Supabase para autenticação, banco de dados e armazenamento de imagens.
-3. Criar perfis, aquários e registros vinculados à conta do usuário.
-4. Implementar reprodução, linhagens, parâmetros da água, saúde e tratamentos.
-5. Implementar comunidade real com publicações, fotos, comentários, curtidas, mensagens e moderação.
-6. Preparar instalação PWA e publicação no Netlify.
+## Limitações conhecidas
 
-## APK
+- Mensagens privadas entre usuários ainda não estão implementadas.
+- O push web/PWA ainda não está integrado ao OneSignal.
+- Lembretes de tarefas ainda não são enviados automaticamente por push; as tarefas podem ser cadastradas e acompanhadas dentro do aplicativo.
+- A entrega de push depende da permissão do usuário e de uma inscrição ativa no OneSignal.
 
-O deploy do Netlify baixa o APK mais recente publicado na release `apk-latest` do GitHub e o disponibiliza em `/download/AquaProFish.apk`.
+## Créditos
+
+Desenvolvedor: **Andrino Morales Botelho**.
 
 ## Licença
 
