@@ -32,7 +32,7 @@ jobs:
       - name: Set app version for web and Android
         run: |
           if [[ "$GITHUB_REF_NAME" == "main" ]]; then
-            echo "VITE_APP_VERSION=2.0.11" >> "$GITHUB_ENV"
+            echo "VITE_APP_VERSION=2.0.12" >> "$GITHUB_ENV"
           elif [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             echo "VITE_APP_VERSION=2.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
@@ -86,7 +86,7 @@ jobs:
       - name: Set Android app version
         run: |
           if [[ "$GITHUB_REF_NAME" == "main" ]]; then
-            APP_VERSION="2.0.11"
+            APP_VERSION="2.0.12"
             VERSION_CODE=$((90000 + GITHUB_RUN_NUMBER))
           elif [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
@@ -176,11 +176,22 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
+      - name: Verify APK signature and calculate checksum
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -s "$APK"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          sha256sum "$APK" | awk '{print $1 "  AquaProFish.apk"}' > AquaProFish.apk.sha256
+          cat AquaProFish.apk.sha256
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AquaProFish-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            AquaProFish.apk.sha256
           if-no-files-found: error
           retention-days: 14
 
