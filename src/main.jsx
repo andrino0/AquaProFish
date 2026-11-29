@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import OneSignal from '@onesignal/capacitor-plugin';
+import { StatusBar } from '@capacitor/status-bar';
 import App from './App.jsx';
 import './styles.css';
 
@@ -13,6 +14,15 @@ if (Capacitor.isNativePlatform()) {
   void CapacitorUpdater.notifyAppReady().catch(error => {
     console.warn('AquaProFish: não foi possível confirmar a inicialização ao Capgo:', error);
   });
+}
+
+// Mantém o conteúdo abaixo da barra de status do Android (hora, câmera e bateria).
+// Esta configuração é global e deve permanecer em todas as atualizações do APK.
+if (Capacitor.isNativePlatform()) {
+  void StatusBar.setOverlaysWebView({ overlay: false }).catch(error => {
+    console.warn('AquaProFish: não foi possível ajustar a área da barra de status:', error);
+  });
+  void StatusBar.setBackgroundColor({ color: '#081927' }).catch(() => {});
 }
 
 // Inicializa o OneSignal no APK e solicita autorização para receber notificações.
