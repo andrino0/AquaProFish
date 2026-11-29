@@ -150,7 +150,32 @@ function readStore(key, fallback) {
 function Dashboard({ user, onSignOut }) {
   const displayName = user?.user_metadata?.display_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Aquarista';
   const avatarInitial = String(displayName).trim().charAt(0).toUpperCase() || 'A';
-  const [section, setSection] = useState('Início');
+  const [section, setSectionState] = useState('Início');
+
+  // Mantém o botão voltar do navegador/Android dentro do app:
+  // se estiver em uma seção, retorna à tela inicial.
+  function setSection(nextSection) {
+    const next = typeof nextSection === 'function' ? nextSection(section) : nextSection;
+    if (next === section) return;
+    window.history.pushState({ aquaprofishSection: next }, '', window.location.href);
+    setSectionState(next);
+  }
+
+  useEffect(() => {
+    const handleBack = () => {
+      if (mobileMenu) {
+        setMobileMenu(false);
+        return;
+      }
+      if (section !== 'Início') {
+        setSectionState('Início');
+        // Mantém uma entrada de início para que o próximo voltar saia normalmente.
+        window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
+      }
+    };
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, [section, mobileMenu]);
   const [tanks, setTanks] = useState(initialTanks);
   const [fishList, setFishList] = useState(initialFish);
   const [tasks, setTasks] = useState(initialTasks);
