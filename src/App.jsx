@@ -1828,6 +1828,9 @@ function App() {
         if (session?.user?.id) {
           await OneSignal.login(session.user.id);
           if (!active) return;
+          // Marca a versão instalada para permitir avisos de atualização direcionados.
+          await OneSignal.User.addTag('app_version', APP_VERSION);
+          if (!active) return;
           const hasPermission = await OneSignal.Notifications.hasPermission();
           if (!hasPermission) {
             await OneSignal.Notifications.requestPermission(true);
