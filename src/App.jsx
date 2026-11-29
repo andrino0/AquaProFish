@@ -176,8 +176,10 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
   const storageKey = 'aquaprofish-wishlist-' + userId;
   const [wishlist, setWishlist] = useState(() => readStore(storageKey, []));
   const [selectedTankId, setSelectedTankId] = useState(tanks[0]?.id || '');
-  const [desiredSpecies, setDesiredSpecies] = useState('Guppy');
-  const [customSpecies, setCustomSpecies] = useState('');
+  const [compareSpecies, setCompareSpecies] = useState('Guppy');
+  const [compareCustomSpecies, setCompareCustomSpecies] = useState('');
+  const [wishSpecies, setWishSpecies] = useState('Guppy');
+  const [wishCustomSpecies, setWishCustomSpecies] = useState('');
   const [wishNote, setWishNote] = useState('');
 
   useEffect(() => {
@@ -192,7 +194,8 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
 
   const selectedTank = tanks.find(tank => String(tank.id) === String(selectedTankId));
   const currentFish = fishList.filter(fish => String(fish.aquariumId) === String(selectedTankId));
-  const selectedName = desiredSpecies === 'Outro' ? customSpecies.trim() : desiredSpecies;
+  const selectedName = compareSpecies === 'Outro' ? compareCustomSpecies.trim() : compareSpecies;
+  const wishName = wishSpecies === 'Outro' ? wishCustomSpecies.trim() : wishSpecies;
   const comparisons = currentFish.map(fish => ({
     fish,
     result: compareFishCompatibility(selectedName, fish.species)
@@ -200,11 +203,11 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
 
   function addWish(event) {
     event.preventDefault();
-    if (!selectedName) return;
-    setWishlist(current => [{ id: Date.now(), species: selectedName, note: wishNote.trim(), createdAt: new Date().toISOString() }, ...current]);
+    if (!wishName) return;
+    setWishlist(current => [{ id: Date.now(), species: wishName, note: wishNote.trim(), createdAt: new Date().toISOString() }, ...current]);
     setWishNote('');
-    setCustomSpecies('');
-    setDesiredSpecies('Guppy');
+    setWishCustomSpecies('');
+    setWishSpecies('Guppy');
   }
 
   return (
@@ -218,8 +221,8 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
         <div className="panel-heading"><div><h3><Fish size={19}/> Verificar compatibilidade</h3><p>Use os peixes já cadastrados no aquário escolhido.</p></div></div>
         <div className="compatibility-controls">
           <label className="field"><span>Aquário que já possui</span><select value={selectedTankId} onChange={event => setSelectedTankId(event.target.value)}><option value="">Selecione um aquário</option>{tanks.map(tank => <option key={tank.id} value={tank.id}>{tank.name}</option>)}</select></label>
-          <label className="field"><span>Peixe que deseja adicionar</span><select value={desiredSpecies} onChange={event => setDesiredSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
-          {desiredSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={customSpecies} onChange={event => setCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
+          <label className="field"><span>Peixe que deseja adicionar</span><select value={compareSpecies} onChange={event => setCompareSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
+          {compareSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={compareCustomSpecies} onChange={event => setCompareCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
         </div>
         {!selectedTank ? <p className="note">Cadastre um aquário e seus peixes em “Aquários” e “Meus peixes” para fazer a comparação.</p> :
           currentFish.length ? <div className="compatibility-results"><div className="compatibility-existing"><strong>{selectedTank.name}</strong><span>{currentFish.reduce((sum, fish) => sum + Number(fish.count || 1), 0)} peixe(s) cadastrado(s)</span></div>
@@ -231,10 +234,10 @@ function CompatibilityWishlist({ userId, tanks, fishList }) {
       <section className="panel wishlist-panel">
         <div className="panel-heading"><div><h3><Heart size={19}/> Lista de desejos</h3><p>Guarde os peixes que pretende adquirir futuramente.</p></div><span className="count-label">{wishlist.length} salvo(s)</span></div>
         <form className="wishlist-form" onSubmit={addWish}>
-          <label className="field"><span>Peixe desejado</span><select value={desiredSpecies} onChange={event => setDesiredSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
-          {desiredSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={customSpecies} onChange={event => setCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
+          <label className="field"><span>Peixe desejado</span><select value={wishSpecies} onChange={event => setWishSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
+          {wishSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={wishCustomSpecies} onChange={event => setWishCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
           <label className="field"><span>Observações (opcional)</span><input value={wishNote} onChange={event => setWishNote(event.target.value)} placeholder="Ex.: procurar variedade, preço ou tamanho"/></label>
-          <button className="primary-button" type="submit" disabled={!selectedName}> <Plus size={17}/> Adicionar à lista</button>
+          <button className="primary-button" type="submit" disabled={!wishName}> <Plus size={17}/> Adicionar à lista</button>
         </form>
         {wishlist.length ? <div className="wishlist-list">{wishlist.map(item => <article className="wishlist-item" key={item.id}><div className="wishlist-fish-icon"><Fish size={18}/></div><div className="wishlist-item-copy"><strong>{item.species}</strong>{item.note && <small>{item.note}</small>}<small>Adicionado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</small></div><button type="button" className="danger-icon-button" aria-label={'Remover ' + item.species + ' da lista'} onClick={() => setWishlist(current => current.filter(wish => wish.id !== item.id))}><Trash2 size={16}/></button></article>)}</div> : <Empty title="Sua lista está vazia" text="Adicione aqui os peixes que gostaria de ter no futuro."/>}
         <p className="note">Por enquanto, a lista fica salva neste aparelho e navegador, vinculada ao seu usuário. Ela ainda não sincroniza entre dispositivos.</p>
