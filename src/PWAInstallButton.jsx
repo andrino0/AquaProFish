@@ -1,5 +1,5 @@
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.4';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.7';
 
 export default function PWAInstallButton({ variant = 'default' }) {
   const buttonClass = variant === 'nav'
