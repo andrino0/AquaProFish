@@ -400,7 +400,7 @@
   }
 }
 
-/* Botão de download do rodapé: compacto e centralizado */
-.footer-download-wrap .pwa-install-footer{width:auto;max-width:100%;margin:0;align-self:center}
-.footer-download-wrap .pwa-install-footer .footer-download{width:auto;max-width:100%;min-width:0;flex:0 0 auto;padding:11px 16px}
+/* Botão inferior com a mesma largura do botão de download do menu lateral */
+.footer-download-wrap .pwa-install-footer{width:calc(100% - 6px);max-width:235px;margin:0;align-self:center}
+.footer-download-wrap .pwa-install-footer .footer-download{width:100%;max-width:100%;min-width:0;flex:0 0 auto;padding:12px 10px}
 
