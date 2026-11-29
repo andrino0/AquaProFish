@@ -154,13 +154,31 @@ function Dashboard({ user, onSignOut }) {
   const avatarInitial = String(displayName).trim().charAt(0).toUpperCase() || 'A';
   const [section, setSectionState] = useState('Início');
 
-  // Mantém o botão voltar do navegador/Android dentro do app:
-  // se estiver em uma seção, retorna à tela inicial.
+  // Cada tela visitada entra no histórico para que Voltar desfaça
+  // exatamente o último passo da navegação.
   function setSection(nextSection) {
     const next = typeof nextSection === 'function' ? nextSection(section) : nextSection;
-    if (next === section) return;
-    window.history.pushState({ aquaprofishSection: next }, '', window.location.href);
+    if (next === section && !selectedSpecies) return;
+    const depth = Number(window.history.state?.aquaprofishDepth || 0) + 1;
+    window.history.pushState({
+      aquaprofish: true,
+      aquaprofishDepth: depth,
+      section: next,
+      species: null
+    }, '', window.location.href);
     setSectionState(next);
+    setSelectedSpecies(null);
+  }
+
+  function openSpeciesDetail(species) {
+    const depth = Number(window.history.state?.aquaprofishDepth || 0) + 1;
+    window.history.pushState({
+      aquaprofish: true,
+      aquaprofishDepth: depth,
+      section,
+      species: species.name
+    }, '', window.location.href);
+    setSelectedSpecies(species);
   }
 
 
@@ -358,20 +376,33 @@ function Dashboard({ user, onSignOut }) {
   const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
-    const handleBrowserBack = () => {
-      if (mobileMenu) {
-        setMobileMenu(false);
-        return;
-      }
-      if (section !== 'Início') {
+    // Marca a entrada atual sem criar uma tela extra no histórico.
+    window.history.replaceState({
+      ...(window.history.state || {}),
+      aquaprofish: true,
+      aquaprofishDepth: 0,
+      section: 'Início',
+      species: null
+    }, '', window.location.href);
+  }, []);
+
+  useEffect(() => {
+    const handleBrowserBack = (event) => {
+      const state = event.state;
+      if (state?.aquaprofish) {
+        setSectionState(state.section || 'Início');
+        setSelectedSpecies(state.species
+          ? speciesGuide.find(item => item.name === state.species) || null
+          : null);
+      } else {
+        setSelectedSpecies(null);
         setSectionState('Início');
-        // Mantém a tela inicial como ponto de retorno antes de sair do site.
-        window.history.pushState({ aquaprofishSection: 'Início' }, '', window.location.href);
       }
+      setModal('');
     };
     window.addEventListener('popstate', handleBrowserBack);
     return () => window.removeEventListener('popstate', handleBrowserBack);
-  }, [section, mobileMenu]);
+  }, []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -380,8 +411,12 @@ function Dashboard({ user, onSignOut }) {
     CapacitorApp.addListener('backButton', () => {
       if (mobileMenu) {
         setMobileMenu(false);
-      } else if (section !== 'Início') {
-        setSectionState('Início');
+      } else if (modal) {
+        setModal('');
+      } else if (window.history.state?.aquaprofishDepth > 0) {
+        window.history.back();
+      } else if (selectedSpecies) {
+        setSelectedSpecies(null);
       } else {
         CapacitorApp.exitApp();
       }
@@ -393,7 +428,7 @@ function Dashboard({ user, onSignOut }) {
       disposed = true;
       backListener?.remove();
     };
-  }, [section, mobileMenu]);
+  }, [mobileMenu, modal, selectedSpecies]);
 
   const save = (value, setter) => setter(value);
 
@@ -1367,7 +1402,7 @@ function Dashboard({ user, onSignOut }) {
             <p className="support-thanks">Obrigado por apoiar o desenvolvimento do AquaProFish! <Heart size={14} fill="currentColor"/></p>
           </section>}
 
-          {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => setSelectedSpecies(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
+          {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => openSpeciesDetail(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
         </div>
         {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>}
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span><span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span><span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
