@@ -149,6 +149,100 @@ function readStore(key, fallback) {
   }
 }
 
+
+const compatibilityCatalog = [
+  { name: 'Guppy', group: 'viviparos', note: 'Pequeno e pacífico; pode sofrer com peixes que mordem nadadeiras.' },
+  { name: 'Platy', group: 'viviparos', note: 'Pacífico e ativo; prefere água de moderadamente dura a dura.' },
+  { name: 'Espada', group: 'viviparos', note: 'Ativo e pode crescer bastante; precisa de espaço para nadar.' },
+  { name: 'Molinésia', group: 'viviparos', note: 'Prefere água mineralizada; algumas variedades ficam maiores.' },
+  { name: 'Betta', group: 'betta', note: 'Pode ser territorial; a opção mais segura costuma ser mantê-lo sozinho.' }
+];
+
+function normalizeFishName(value) {
+  return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+}
+
+function compareFishCompatibility(first, second) {
+  const a = compatibilityCatalog.find(item => normalizeFishName(item.name) === normalizeFishName(first));
+  const b = compatibilityCatalog.find(item => normalizeFishName(item.name) === normalizeFishName(second));
+  if (!a || !b) return { level: 'unknown', title: 'Precisa de pesquisa', detail: 'Ainda não temos dados suficientes para avaliar esta combinação. Pesquise as necessidades das duas espécies antes de juntá-las.' };
+  if (a.name === b.name) return { level: 'caution', title: 'Atenção à população', detail: 'A mesma espécie pode conviver, mas confira proporção entre sexos, espaço, quantidade e comportamento dos indivíduos.' };
+  if (a.group === 'betta' || b.group === 'betta') return { level: 'caution', title: 'Compatibilidade incerta', detail: 'Betta pode atacar ou ser incomodado por outros peixes. A convivência não é garantida; observe o indivíduo e tenha um aquário separado preparado. Evite especialmente peixes de nadadeiras longas ou que mordam nadadeiras.' };
+  if (a.group === 'viviparos' && b.group === 'viviparos') return { level: 'good', title: 'Em geral compatíveis', detail: 'Esses vivíparos costumam conviver quando têm espaço, água estável e parâmetros semelhantes. Considere o tamanho adulto, a proporção entre sexos e o aumento da população.' };
+  return { level: 'unknown', title: 'Precisa de pesquisa', detail: 'Não há dados suficientes para uma recomendação segura.' };
+}
+
+function CompatibilityWishlist({ userId, tanks, fishList }) {
+  const storageKey = 'aquaprofish-wishlist-' + userId;
+  const [wishlist, setWishlist] = useState(() => readStore(storageKey, []));
+  const [selectedTankId, setSelectedTankId] = useState(tanks[0]?.id || '');
+  const [desiredSpecies, setDesiredSpecies] = useState('Guppy');
+  const [customSpecies, setCustomSpecies] = useState('');
+  const [wishNote, setWishNote] = useState('');
+
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(wishlist)); } catch {}
+  }, [storageKey, wishlist]);
+
+  useEffect(() => {
+    if (!tanks.some(tank => String(tank.id) === String(selectedTankId))) {
+      setSelectedTankId(tanks[0]?.id || '');
+    }
+  }, [tanks, selectedTankId]);
+
+  const selectedTank = tanks.find(tank => String(tank.id) === String(selectedTankId));
+  const currentFish = fishList.filter(fish => String(fish.aquariumId) === String(selectedTankId));
+  const selectedName = desiredSpecies === 'Outro' ? customSpecies.trim() : desiredSpecies;
+  const comparisons = currentFish.map(fish => ({
+    fish,
+    result: compareFishCompatibility(selectedName, fish.species)
+  }));
+
+  function addWish(event) {
+    event.preventDefault();
+    if (!selectedName) return;
+    setWishlist(current => [{ id: Date.now(), species: selectedName, note: wishNote.trim(), createdAt: new Date().toISOString() }, ...current]);
+    setWishNote('');
+    setCustomSpecies('');
+    setDesiredSpecies('Guppy');
+  }
+
+  return (
+    <section className="compatibility-layout">
+      <article className="panel compatibility-intro">
+        <div className="compatibility-intro-icon"><HeartPulse size={25}/></div>
+        <div><span className="eyebrow">FERRAMENTA DO AQUARISTA</span><h2>Antes de colocar um novo peixe, confira!</h2><p>Compare o peixe que deseja adquirir com os habitantes do aquário e veja os principais cuidados.</p></div>
+      </article>
+
+      <section className="panel compatibility-panel">
+        <div className="panel-heading"><div><h3><Fish size={19}/> Verificar compatibilidade</h3><p>Use os peixes já cadastrados no aquário escolhido.</p></div></div>
+        <div className="compatibility-controls">
+          <label className="field"><span>Aquário que já possui</span><select value={selectedTankId} onChange={event => setSelectedTankId(event.target.value)}><option value="">Selecione um aquário</option>{tanks.map(tank => <option key={tank.id} value={tank.id}>{tank.name}</option>)}</select></label>
+          <label className="field"><span>Peixe que deseja adicionar</span><select value={desiredSpecies} onChange={event => setDesiredSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
+          {desiredSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={customSpecies} onChange={event => setCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
+        </div>
+        {!selectedTank ? <p className="note">Cadastre um aquário e seus peixes em “Aquários” e “Meus peixes” para fazer a comparação.</p> :
+          currentFish.length ? <div className="compatibility-results"><div className="compatibility-existing"><strong>{selectedTank.name}</strong><span>{currentFish.reduce((sum, fish) => sum + Number(fish.count || 1), 0)} peixe(s) cadastrado(s)</span></div>
+            {comparisons.map(({ fish, result }, index) => <article className={'compatibility-result ' + result.level} key={fish.id || index}><div><strong>{selectedName || 'Novo peixe'} + {fish.species}</strong><span className="compatibility-status">{result.title}</span></div><p>{result.detail}</p><small>Cadastro: {fish.name} · {fish.count} indivíduo(s)</small></article>)}
+          </div> : <div className="compatibility-empty"><Fish size={22}/><p>Este aquário ainda não tem peixes cadastrados. Cadastre os habitantes para comparar a compatibilidade.</p></div>}
+        <p className="compatibility-disclaimer">A avaliação é orientativa, não uma garantia. Temperatura, pH, dureza, tamanho adulto, litragem, sexo, temperamento e qualidade da água precisam ser considerados. Faça introduções com acompanhamento e tenha um plano para separar os peixes.</p>
+      </section>
+
+      <section className="panel wishlist-panel">
+        <div className="panel-heading"><div><h3><Heart size={19}/> Lista de desejos</h3><p>Guarde os peixes que pretende adquirir futuramente.</p></div><span className="count-label">{wishlist.length} salvo(s)</span></div>
+        <form className="wishlist-form" onSubmit={addWish}>
+          <label className="field"><span>Peixe desejado</span><select value={desiredSpecies} onChange={event => setDesiredSpecies(event.target.value)}>{compatibilityCatalog.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}<option value="Outro">Outra espécie</option></select></label>
+          {desiredSpecies === 'Outro' && <label className="field"><span>Nome da espécie</span><input value={customSpecies} onChange={event => setCustomSpecies(event.target.value)} placeholder="Digite o nome do peixe"/></label>}
+          <label className="field"><span>Observações (opcional)</span><input value={wishNote} onChange={event => setWishNote(event.target.value)} placeholder="Ex.: procurar variedade, preço ou tamanho"/></label>
+          <button className="primary-button" type="submit" disabled={!selectedName}> <Plus size={17}/> Adicionar à lista</button>
+        </form>
+        {wishlist.length ? <div className="wishlist-list">{wishlist.map(item => <article className="wishlist-item" key={item.id}><div className="wishlist-fish-icon"><Fish size={18}/></div><div className="wishlist-item-copy"><strong>{item.species}</strong>{item.note && <small>{item.note}</small>}<small>Adicionado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</small></div><button type="button" className="danger-icon-button" aria-label={'Remover ' + item.species + ' da lista'} onClick={() => setWishlist(current => current.filter(wish => wish.id !== item.id))}><Trash2 size={16}/></button></article>)}</div> : <Empty title="Sua lista está vazia" text="Adicione aqui os peixes que gostaria de ter no futuro."/>}
+        <p className="note">Por enquanto, a lista fica salva neste aparelho e navegador, vinculada ao seu usuário. Ela ainda não sincroniza entre dispositivos.</p>
+      </section>
+    </section>
+  );
+}
+
 function Dashboard({ user, onSignOut }) {
   const displayName = user?.user_metadata?.display_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Aquarista';
   const avatarInitial = String(displayName).trim().charAt(0).toUpperCase() || 'A';
@@ -454,6 +548,7 @@ function Dashboard({ user, onSignOut }) {
     { label: 'Calculadoras', icon: Calculator },
     { label: 'Comunidade', icon: MessageCircle },
     { label: 'Guia de espécies', icon: BookOpen },
+    { label: 'Compatibilidade e desejos', icon: HeartPulse },
     { label: 'Apoie o AquaProFish', icon: Heart },
     { label: 'Configurações', icon: Settings }
   ];
@@ -1410,6 +1505,8 @@ function Dashboard({ user, onSignOut }) {
             </article>
             <p className="support-thanks">Obrigado por apoiar o desenvolvimento do AquaProFish! <Heart size={14} fill="currentColor"/></p>
           </section>}
+
+          {section === 'Compatibilidade e desejos' && <CompatibilityWishlist userId={user.id} tanks={tanks} fishList={fishList}/>}
 
           {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => openSpeciesDetail(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
         </div>
