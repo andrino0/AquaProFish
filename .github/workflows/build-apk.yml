@@ -241,8 +241,8 @@ jobs:
               app_id: $app_id,
               target_channel: "push",
               filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
-              headings: { pt: "AquaProFish: atualização disponível" },
-              contents: { pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização.") },
+              headings: {\n                pt: "AquaProFish: atualização disponível",\n                en: "AquaProFish: update available"\n              },
+              contents: {\n                pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização."),\n                en: ("AquaProFish version " + $version + " is now available. Tap to download the update.")\n              },
               url: "https://is.gd/baixaraquapro"
             }' > onesignal-payload.json
           if ! RESPONSE="$(curl --silent --show-error \
