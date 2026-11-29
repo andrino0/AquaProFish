@@ -7,17 +7,11 @@ on:
         description: "Nova versão disponível (ex.: 2.0.8). Deixe vazio para usar package.json."
         required: false
         type: string
-  workflow_run:
-    workflows: ["Build AquaProFish APK"]
-    types: [completed]
-    branches: [main]
-
 permissions:
   contents: read
 
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout published source
