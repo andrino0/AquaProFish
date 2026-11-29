@@ -1421,7 +1421,6 @@ function Dashboard({ user, onSignOut }) {
                 <p className="guia-morales-how">Para adquirir: acesse o site, confira a amostra grátis, faça o Pix de R$ 3,90 e envie o comprovante conforme as instruções da página. Após a confirmação, você recebe o guia completo e a senha de acesso.</p>
                 <a className="guia-morales-button" href="https://guppymorales.netlify.app/" target="_blank" rel="noopener noreferrer">Conhecer e adquirir o guia <ChevronRight size={17}/></a>
               </div>
-              <div className="guia-morales-price"><span>POR APENAS</span><strong>R$ 3,90</strong><small>Pagamento via Pix</small></div>
             </section>}
         <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span>{Capacitor.isNativePlatform() && <span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span>}<span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
