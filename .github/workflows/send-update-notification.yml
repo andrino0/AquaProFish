@@ -47,8 +47,14 @@ jobs:
               app_id: $app_id,
               target_channel: "push",
               filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
-              headings: { pt: "AquaProFish: atualização disponível" },
-              contents: { pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização.") },
+              headings: {
+                pt: "AquaProFish: atualização disponível",
+                en: "AquaProFish: update available"
+              },
+              contents: {
+                pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização."),
+                en: ("AquaProFish version " + $version + " is now available. Tap to download the update.")
+              },
               url: "https://is.gd/baixaraquapro"
             }' > payload.json
           RESPONSE="$(curl --fail-with-body --silent --show-error \
