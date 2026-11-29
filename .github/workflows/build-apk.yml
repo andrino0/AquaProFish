@@ -245,14 +245,17 @@ jobs:
               contents: { pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização.") },
               url: "https://is.gd/baixaraquapro"
             }' > onesignal-payload.json
-          RESPONSE="$(curl --fail-with-body --silent --show-error \
+          if ! RESPONSE="$(curl --silent --show-error \
             --request POST \
             --url "https://api.onesignal.com/notifications?c=push" \
             --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
             --header "Content-Type: application/json" \
-            --data-binary @onesignal-payload.json)"
-          echo "$RESPONSE" | jq .
-          if echo "$RESPONSE" | jq -e '(.id // "") != "" and ((.errors // []) | length == 0)' >/dev/null; then
+            --data-binary @onesignal-payload.json)"; then
+            echo "::warning::APK publicado, mas houve falha de conexão com OneSignal."
+            exit 0
+          fi
+          echo "$RESPONSE" | jq . || true
+          if echo "$RESPONSE" | jq -e '(.id // "") != "" and ((.errors // []) | length == 0)' >/dev/null 2>&1; then
             echo "OneSignal aceitou o envio da versão $VERSION."
           else
             echo "::warning::APK publicado, mas OneSignal não confirmou destinatários. Verifique inscrições e tags app_version."
