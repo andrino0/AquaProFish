@@ -550,3 +550,18 @@
 .photo-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff55;border-radius:50%;background:#142b3b;color:#fff;cursor:pointer}
 .photo-lightbox-caption{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
 @media(max-width:640px){.photo-journal-grid{grid-template-columns:minmax(0,1fr)}.photo-journal-image-button img{aspect-ratio:16/10}.photo-lightbox{padding-left:6px;padding-right:6px}}
+
+
+/* Ajuste fino do diário: foto um pouco maior e cartão centralizado */
+.photo-journal-grid{justify-items:center}
+.photo-journal-card{width:100%;max-width:560px;margin-inline:auto}
+.photo-journal-image-button{width:100%;display:flex;align-items:center;justify-content:center}
+.photo-journal-image-button img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center}
+.photo-lightbox{padding:5vh 2vw;display:flex;align-items:center;justify-content:center}
+.photo-lightbox>img{width:auto;height:auto;max-width:96vw;max-height:88vh;object-fit:contain;margin:auto}
+@media(max-width:640px){
+  .photo-journal-card{max-width:100%}
+  .photo-journal-image-button img{aspect-ratio:4/3;object-position:center}
+  .photo-lightbox{padding:6vh 2vw}
+  .photo-lightbox>img{max-width:96vw;max-height:84vh}
+}
