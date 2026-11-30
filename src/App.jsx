@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Auth from './Auth.jsx';
 import PWAInstallButton from './PWAInstallButton.jsx';
 import { Capacitor } from '@capacitor/core';
+import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { App as CapacitorApp } from '@capacitor/app';
 import OneSignal from '@onesignal/capacitor-plugin';
@@ -2065,6 +2066,12 @@ function WaterTrend({ tests, field, label, unit }) {
 
 function App() {
   const [session, setSession] = useState(null);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    CapacitorUpdater.notifyAppReady().catch(error => {
+      console.warn('AquaProFish: Capgo não conseguiu confirmar a inicialização:', error);
+    });
+  }, []);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     // Mantém o conteúdo abaixo da barra de status do Android.
