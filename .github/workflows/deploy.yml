@@ -1,5 +1,5 @@
 name: Deploy AquaProFish to GitHub Pages
-# Rebuild website after update-notice behavior change
+# Keep the website version synchronized with package.json
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Set website version
-        run: echo "VITE_APP_VERSION=2.0.15" >> "$GITHUB_ENV"
+        run: echo "VITE_APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - name: Build
         run: npm run build
       - name: Setup Pages
