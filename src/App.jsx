@@ -41,6 +41,7 @@ const taskCategories = [
   { value: 'tpa', label: 'TPA / troca parcial', icon: '💧' },
   { value: 'feeding', label: 'Alimentação', icon: '🍽️' },
   { value: 'filter_cleaning', label: 'Limpeza do filtro', icon: '🧽' },
+  { value: 'glass_cleaning', label: 'Limpeza dos vidros', icon: '🪟' },
   { value: 'media_replacement', label: 'Troca de mídias', icon: '🔄' },
   { value: 'water_test', label: 'Teste da água', icon: '🧪' },
   { value: 'health', label: 'Saúde dos peixes', icon: '🐟' },
