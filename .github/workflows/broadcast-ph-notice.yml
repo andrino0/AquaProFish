@@ -6,92 +6,38 @@ on:
       - main
     paths:
       - .github/workflows/broadcast-ph-notice.yml
-  workflow_dispatch:
-    inputs:
-      title:
-        description: "Título do aviso"
-        required: true
-        type: string
-      message:
-        description: "Mensagem que aparecerá no sininho e no push"
-        required: true
-        type: string
 
 jobs:
   notify:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://vpacdfqsntrbpknoitbi.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
       ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-      # Para um envio solicitado aqui pelo ChatGPT, o título e a mensagem
-      # serão preenchidos nesta configuração e o commit acionará o fluxo.
+      # Quando eu preparar um novo aviso, atualizo estes dois campos.
+      # O registro no sininho é criado diretamente no Supabase antes do envio.
       ANNOUNCEMENT_TITLE: ""
       ANNOUNCEMENT_MESSAGE: ""
     steps:
-      - name: Preparar aviso
-        env:
-          INPUT_TITLE: ${{ inputs.title }}
-          INPUT_MESSAGE: ${{ inputs.message }}
-        run: |
-          title="${INPUT_TITLE:-$ANNOUNCEMENT_TITLE}"
-          message="${INPUT_MESSAGE:-$ANNOUNCEMENT_MESSAGE}"
-          if [ -z "$title" ] || [ -z "$message" ]; then
-            echo "Nenhum aviso informado. Nenhuma notificação foi enviada."
-            echo "SKIP_ANNOUNCEMENT=true" >> "$GITHUB_ENV"
-            exit 0
-          fi
-          jq -n --arg title "$title" --arg message "$message" \
-            '{title:$title, message:$message, type:"announcement"}' > announcement.json
-          echo "Aviso preparado."
-
-      - name: Registrar aviso no histórico central do Supabase
-        if: success() && env.SKIP_ANNOUNCEMENT != 'true'
-        run: |
-          test -s announcement.json
-          test -n "$SUPABASE_SERVICE_ROLE_KEY"
-          curl --fail-with-body --silent --show-error \
-            -X POST "$SUPABASE_URL/rest/v1/app_announcements" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/json" \
-            -H "Prefer: return=representation" \
-            --data-binary @announcement.json > database-response.json
-          jq -e '.[0].id != null' database-response.json >/dev/null
-          announcement_id=$(jq -r '.[0].id' database-response.json)
-          echo "ANNOUNCEMENT_ID=$announcement_id" >> "$GITHUB_ENV"
-          echo "Aviso registrado no histórico central."
-
       - name: Enviar notificação pelo OneSignal
-        if: success() && env.SKIP_ANNOUNCEMENT != 'true'
+        if: env.ANNOUNCEMENT_TITLE != '' && env.ANNOUNCEMENT_MESSAGE != ''
         run: |
           test -n "$ONESIGNAL_REST_API_KEY"
-          title=$(jq -r '.title' announcement.json)
-          message=$(jq -r '.message' announcement.json)
           jq -n \
             --arg app_id "$ONESIGNAL_APP_ID" \
-            --arg title "$title" \
-            --arg message "$message" \
+            --arg title "$ANNOUNCEMENT_TITLE" \
+            --arg message "$ANNOUNCEMENT_MESSAGE" \
             '{app_id:$app_id,
               included_segments:["All"],
               headings:{en:$title,"pt-BR":$title},
               contents:{en:$message,"pt-BR":$message},
-              url:"https://andrino0.github.io/AquaProFish/"}' > onesignal-payload.json
-          http_code=$(curl --silent --show-error --output onesignal-response.json --write-out "%{http_code}" \
+              url:"https://andrino0.github.io/AquaProFish/"}' > payload.json
+          http_code=$(curl --silent --show-error --output response.json --write-out "%{http_code}" \
             https://api.onesignal.com/notifications \
             -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
             -H "Content-Type: application/json" \
-            --data-binary @onesignal-payload.json)
+            --data-binary @payload.json)
           echo "HTTP: $http_code"
-          jq '{id, errors, error}' onesignal-response.json
+          jq '{id, errors, error}' response.json
           test "$http_code" -ge 200 && test "$http_code" -lt 300
-          jq -e '(.id != null and .id != "") and ((.errors // []) | length == 0)' onesignal-response.json >/dev/null
-          notification_id=$(jq -r '.id' onesignal-response.json)
-          curl --fail-with-body --silent --show-error \
-            -X PATCH "$SUPABASE_URL/rest/v1/app_announcements?id=eq.$ANNOUNCEMENT_ID" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/json" \
-            --data "$(jq -n --arg id "$notification_id" '{external_notification_id:$id}')" >/dev/null
-          echo "Aviso enviado e associado ao histórico do sininho."
+          jq -e '(.id != null and .id != "") and ((.errors // []) | length == 0)' response.json >/dev/null
+          echo "Notificação aceita pelo OneSignal."
