@@ -1789,12 +1789,12 @@ function Dashboard({ user, onSignOut }) {
                   };
                   // Referências provisórias: a amostra 7,4 foi extraída da foto real enviada pelo usuário,
                   // confirmada por comparação com a cartela Labcon e fotografada sem flash.
-                  // RGB mediano medido na região central do líquido: 12, 118, 145.
+                  // RGB mediano medido numa região lateral do líquido, evitando o reflexo central: 19, 85, 103.
                   const swatches = [
                     { ph: 6.2, rgb: [222,210,87] }, { ph: 6.4, rgb: [196,211,94] },
                     { ph: 6.6, rgb: [148,202,119] }, { ph: 6.8, rgb: [83,181,166] },
                     { ph: 7.0, rgb: [43,161,191] }, { ph: 7.2, rgb: [26,139,205] },
-                    { ph: 7.4, rgb: [12,118,145] }, { ph: 7.5, rgb: [0,101,206] }
+                    { ph: 7.4, rgb: [19,85,103] }, { ph: 7.5, rgb: [0,101,206] }
                   ];
                   const sampleLab = toLab(rgb);
                   const ranked = swatches.map(item => ({ ...item, distance: Math.sqrt(toLab(item.rgb).reduce((sum,v,i) => sum + Math.pow(v - sampleLab[i], 2), 0)) })).sort((a,b) => a.distance - b.distance);
