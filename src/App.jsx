@@ -1740,7 +1740,7 @@ function Dashboard({ user, onSignOut }) {
                 <p>Faça a leitura de preferência sob luz natural, sem flash. Depois de escolher a foto, toque no centro do líquido dentro do tubo para estimar a cor. A imagem é analisada no próprio aparelho e não é enviada nem salva.</p>
               </div>
               <label className="field ph-photo-input"><span>Fotografar o tubo ou escolher uma imagem</span><input type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; setPhPhotoError(''); setPhPhotoResult(null); setPhPhotoPreview(file ? URL.createObjectURL(file) : ''); }}/></label>
-              {phPhotoPreview && <><p className="field-hint">Toque na parte central do líquido, evitando as bordas do vidro, reflexos e marcações.</p><img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon" onClick={async event => {
+              {phPhotoPreview && <><img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon" onClick={async event => {
                 setPhPhotoError('');
                 setPhPhotoResult(null);
                 // Capture click coordinates before awaiting image loading; React may clear currentTarget afterward.
@@ -1806,7 +1806,7 @@ function Dashboard({ user, onSignOut }) {
                 } catch (error) {
                   setPhPhotoError('Não foi possível analisar esse ponto. Escolha outra foto e toque novamente no centro do líquido.');
                 }
-              }}/></>}
+              }}/><p className="field-hint" style={{ marginTop: 10, fontWeight: 700, color: 'var(--accent, #42c5d9)' }}>Toque na região do líquido dentro do tubo para calcular a estimativa do pH.</p></>}
               {phPhotoResult && <div className="ph-photo-result"><strong>Estimativa pela foto: pH {phPhotoResult.ph.toFixed(1)}</strong><span>Confiança: {phPhotoResult.confidence}</span><small>Cor amostrada: RGB {phPhotoResult.rgb.join(', ')}. O valor foi sugerido no campo pH; confira e confirme na escala impressa antes de salvar.</small></div>}
               {phPhotoError && <p className="note" role="status">{phPhotoError}</p>}
               <div className="ph-official-scale"><strong>Escala oficial Labcon Test pH Tropical</strong><a href="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" target="_blank" rel="noreferrer"><img src="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" alt="Tabela oficial de cores do teste Labcon pH Tropical"/></a><small>Faixa de leitura: pH 6,2 a 7,5. Toque na tabela para ampliá-la.</small></div>
