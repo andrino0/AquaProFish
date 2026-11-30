@@ -13,7 +13,7 @@ import {
   Sparkles, Thermometer, Waves, X, Copy, Stethoscope, Wrench, Wallet, Camera
 } from 'lucide-react';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.14';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.16';
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
 function isVersionNewer(latest, installed) {
   const parse = value => {
@@ -401,6 +401,8 @@ function Dashboard({ user, onSignOut }) {
   const [photoEntries, setPhotoEntries] = useState([]);
   const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
   const [waterForm, setWaterForm] = useState({ aquariumId: '', testedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), temperature: '', ph: '', ammonia: '', nitrite: '', nitrate: '', notes: '' });
+  const [phPhotoPreview, setPhPhotoPreview] = useState('');
+  useEffect(() => () => { if (phPhotoPreview) URL.revokeObjectURL(phPhotoPreview); }, [phPhotoPreview]);
   const [posts, setPosts] = useState(initialPosts);
   const [dataLoading, setDataLoading] = useState(true);
   const [saveError, setSaveError] = useState('');
@@ -1697,6 +1699,17 @@ function Dashboard({ user, onSignOut }) {
           </section>}
 
           {section === 'Qualidade da água' && <section className="water-quality-layout">
+            <section className="panel ph-photo-reader">
+              <div className="panel-heading"><div><h3><Camera size={19}/> Leitor de pH por foto — Labcon</h3><p>Compare seu tubo com a escala oficial antes de registrar o resultado.</p></div><Droplets size={21}/></div>
+              <div className="ph-reader-instructions">
+                <p><strong>Como fazer o teste:</strong> use água até a marca 1 da proveta, pingue 6 gotas com o frasco na vertical, tampe, agite e aguarde 2 minutos.</p>
+                <p>Faça a leitura de preferência sob luz natural. Tire uma foto do tubo e compare visualmente com a escala oficial abaixo. A foto fica somente nesta tela e não é enviada nem salva.</p>
+              </div>
+              <label className="field ph-photo-input"><span>Fotografar o tubo ou escolher uma imagem</span><input type="file" accept="image/*" capture="environment" onChange={event => { const file = event.target.files?.[0]; setPhPhotoPreview(file ? URL.createObjectURL(file) : ''); }}/></label>
+              {phPhotoPreview && <img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon"/>}
+              <div className="ph-official-scale"><strong>Escala oficial Labcon Test pH Tropical</strong><a href="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" target="_blank" rel="noreferrer"><img src="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" alt="Tabela oficial de cores do teste Labcon pH Tropical"/></a><small>Faixa de leitura: pH 6,2 a 7,5. Toque na tabela para ampliá-la.</small></div>
+              <p className="note">A comparação é visual e assistida: a câmera não determina o pH automaticamente. Confira a escala, informe o valor no campo pH abaixo e revise antes de salvar. Iluminação, reflexos e câmera podem alterar a aparência das cores.</p>
+            </section>
             <form className="panel water-test-form" onSubmit={submitWaterTest}>
               <div className="panel-heading"><div><h3>Registrar medição</h3><p>Salve os resultados dos testes do seu aquário</p></div><Droplets size={21}/></div>
               <div className="water-test-fields">
