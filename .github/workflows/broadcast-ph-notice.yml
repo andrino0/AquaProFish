@@ -23,8 +23,8 @@ jobs:
             -d '{
               "app_id": "'"$ONESIGNAL_APP_ID"'",
               "included_segments": ["All"],
-              "headings": {"en": "AquaProFish news!", "pt-BR": "🐠 Novidade no AquaProFish!"},
-              "contents": {"en": "You can now send a photo of your Labcon test and get a free pH estimate. Open AquaProFish and try it now!", "pt-BR": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!"},
+              "headings": {"en": "🐠 Novidade no AquaProFish!", "pt-BR": "🐠 Novidade no AquaProFish!"},
+              "contents": {"en": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!", "pt-BR": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!"},
               "url": "https://andrino0.github.io/AquaProFish/"
             }')
           echo "HTTP: $http_code"
