@@ -1743,13 +1743,16 @@ function Dashboard({ user, onSignOut }) {
               {phPhotoPreview && <><p className="field-hint">Toque na parte central do líquido, evitando as bordas do vidro, reflexos e marcações.</p><img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon" onClick={async event => {
                 setPhPhotoError('');
                 setPhPhotoResult(null);
+                // Capture click coordinates before awaiting image loading; React may clear currentTarget afterward.
+                const bounds = event.currentTarget.getBoundingClientRect();
+                const clickX = event.clientX;
+                const clickY = event.clientY;
                 try {
                   const image = new Image();
                   image.src = phPhotoPreview;
                   await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
-                  const bounds = event.currentTarget.getBoundingClientRect();
-                  const x = Math.round((event.clientX - bounds.left) / bounds.width * image.naturalWidth);
-                  const y = Math.round((event.clientY - bounds.top) / bounds.height * image.naturalHeight);
+                  const x = Math.round((clickX - bounds.left) / bounds.width * image.naturalWidth);
+                  const y = Math.round((clickY - bounds.top) / bounds.height * image.naturalHeight);
                   const canvas = document.createElement('canvas');
                   canvas.width = image.naturalWidth;
                   canvas.height = image.naturalHeight;
