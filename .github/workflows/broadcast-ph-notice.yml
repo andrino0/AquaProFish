@@ -15,8 +15,8 @@ jobs:
       ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
       # Quando eu preparar um novo aviso, atualizo estes dois campos.
       # O registro no sininho é criado diretamente no Supabase antes do envio.
-      ANNOUNCEMENT_TITLE: "🐠 AquaProFish ficou ainda melhor!"
-      ANNOUNCEMENT_MESSAGE: "Melhoramos a apresentação da estimativa de pH por foto! Agora o resultado aparece de forma mais clara, com o valor estimado, nível de confiança e orientação para conferir o guia de cores do fabricante. Abra o AquaProFish e experimente! Mais praticidade para cuidar do seu aquário. E tudo grátis!"
+      ANNOUNCEMENT_TITLE: "🥳 Promoção especial: ganhe um Guia Morales!"
+      ANNOUNCEMENT_MESSAGE: "O primeiro usuário que publicar uma foto de seu aquário ganha um Guia Morales gratuitamente!!! Corre lá 🥳"
     steps:
       - name: Enviar notificação pelo OneSignal
         if: env.ANNOUNCEMENT_TITLE != '' && env.ANNOUNCEMENT_MESSAGE != ''
