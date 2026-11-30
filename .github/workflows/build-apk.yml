@@ -32,7 +32,7 @@ jobs:
       - name: Set app version for web and Android
         run: |
           if [[ "$GITHUB_REF_NAME" == "main" ]]; then
-            echo "VITE_APP_VERSION=2.0.15" >> "$GITHUB_ENV"
+            echo "VITE_APP_VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
           elif [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             echo "VITE_APP_VERSION=2.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           elif [[ "$GITHUB_REF_NAME" == "release/aquaprofish-2.0.2-completo" ]]; then
@@ -86,7 +86,7 @@ jobs:
       - name: Set Android app version
         run: |
           if [[ "$GITHUB_REF_NAME" == "main" ]]; then
-            APP_VERSION="2.0.15"
+            APP_VERSION="$(node -p "require('./package.json').version")"
             VERSION_CODE=$((90000 + GITHUB_RUN_NUMBER))
           elif [[ "$GITHUB_REF_NAME" == "desenvolvimento/2.0.0" ]]; then
             APP_VERSION="2.0.0-dev.${GITHUB_RUN_NUMBER}"
