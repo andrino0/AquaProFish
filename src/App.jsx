@@ -423,7 +423,11 @@ function Dashboard({ user, onSignOut }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const notificationHistoryKey = 'aquaprofishNotificationHistory-' + (user?.id || 'guest');
   const [notificationHistory, setNotificationHistory] = useState(() => readStore('aquaprofishNotificationHistory-' + (user?.id || 'guest'), []));
+  const [cloudAnnouncements, setCloudAnnouncements] = useState([]);
   const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
+  const historyNotifications = [...cloudAnnouncements, ...notificationHistory]
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 30);
 
   useEffect(() => {
     try {
@@ -433,8 +437,88 @@ function Dashboard({ user, onSignOut }) {
     }
   }, [notificationHistoryKey, notificationHistory]);
 
-  function dismissHistoryNotification(id) {
-    setNotificationHistory(current => current.filter(item => item.id !== id));
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+
+    async function loadCloudAnnouncements() {
+      const [announcementsResult, dismissalsResult] = await Promise.all([
+        supabase.from('app_announcements')
+          .select('id,title,message,type,version,created_at')
+          .eq('active', true)
+          .order('created_at', { ascending: false })
+          .limit(30),
+        supabase.from('app_announcement_dismissals')
+          .select('announcement_id')
+          .eq('user_id', user.id)
+      ]);
+
+      if (announcementsResult.error || dismissalsResult.error) {
+        throw announcementsResult.error || dismissalsResult.error;
+      }
+
+      const dismissedIds = new Set((dismissalsResult.data || []).map(item => item.announcement_id));
+      const visible = (announcementsResult.data || [])
+        .filter(item => !dismissedIds.has(item.id))
+        .map(item => ({
+          id: item.id,
+          type: item.type || 'announcement',
+          version: item.version || '',
+          title: item.title,
+          message: item.message,
+          createdAt: item.created_at,
+          cloud: true
+        }));
+
+      if (active) setCloudAnnouncements(visible);
+    }
+
+    loadCloudAnnouncements().catch(error => {
+      if (active) console.warn('AquaProFish: não foi possível sincronizar os avisos:', error);
+    });
+
+    const channel = supabase
+      .channel('app-announcements-' + user.id)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'app_announcements'
+      }, () => {
+        loadCloudAnnouncements().catch(error => console.warn('AquaProFish: falha ao atualizar avisos:', error));
+      })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'app_announcement_dismissals',
+        filter: 'user_id=eq.' + user.id
+      }, () => {
+        loadCloudAnnouncements().catch(error => console.warn('AquaProFish: falha ao atualizar avisos dispensados:', error));
+      })
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
+  async function dismissHistoryNotification(id) {
+    const isCloudAnnouncement = cloudAnnouncements.some(item => item.id === id);
+    if (!isCloudAnnouncement) {
+      setNotificationHistory(current => current.filter(item => item.id !== id));
+      return;
+    }
+
+    const previous = cloudAnnouncements;
+    setCloudAnnouncements(current => current.filter(item => item.id !== id));
+    const { error } = await supabase
+      .from('app_announcement_dismissals')
+      .insert({ user_id: user.id, announcement_id: id });
+
+    if (error) {
+      setCloudAnnouncements(previous);
+      console.warn('AquaProFish: não foi possível dispensar o aviso na nuvem:', error);
+    }
   }
   const [confirmDialog, setConfirmDialog] = useState(null);
   const confirmResolver = useRef(null);
@@ -1561,13 +1645,13 @@ function Dashboard({ user, onSignOut }) {
           <div className="breadcrumb">AquaProFish <ChevronRight size={14}/> <strong>{section}</strong></div>
           <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><div style={{ position: 'relative' }}>
               <button type="button" className="icon-button" aria-label="Abrir central de lembretes" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)} style={{ position: 'relative' }}>
-                <Bell size={19}/>{(taskNotifications.length + notificationHistory.length) > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length + notificationHistory.length}</span>}
+                <Bell size={19}/>{(taskNotifications.length + historyNotifications.length) > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length + historyNotifications.length}</span>}
               </button>
               {notificationsOpen && <section role="dialog" aria-label="Central de lembretes" style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', zIndex: 1000, width: 'min(340px, calc(100vw - 32px))', maxHeight: 420, overflowY: 'auto', padding: 16, borderRadius: 14, background: 'var(--panel, #102536)', color: 'var(--text, #fff)', border: '1px solid var(--border, #294253)', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Notificações</strong><button type="button" className="icon-button" aria-label="Fechar notificações" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
-                {notificationHistory.length > 0 && <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}><strong style={{ fontSize: 13 }}>Histórico de avisos</strong>{notificationHistory.map(item => <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'start', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'rgba(34,197,94,.07)' }}><div style={{ display: 'grid', gap: 5 }}><strong>{item.title}</strong><small style={{ opacity: .8 }}>{item.message}</small><small style={{ opacity: .65 }}>{item.createdAt ? new Date(item.createdAt).toLocaleString('pt-BR') : ''}</small>{item.type === 'update' && availableVersion === item.version && <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent, #42c5d9)', fontWeight: 700 }}>Baixar atualização</a>}</div><button type="button" className="icon-button" aria-label="Remover aviso do histórico" onClick={() => dismissHistoryNotification(item.id)}><X size={15}/></button></div>)}</div>}
+                {historyNotifications.length > 0 && <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}><strong style={{ fontSize: 13 }}>Histórico de avisos</strong>{historyNotifications.map(item => <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'start', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'rgba(34,197,94,.07)' }}><div style={{ display: 'grid', gap: 5 }}><strong>{item.title}</strong><small style={{ opacity: .8 }}>{item.message}</small><small style={{ opacity: .65 }}>{item.createdAt ? new Date(item.createdAt).toLocaleString('pt-BR') : ''}</small>{item.type === 'update' && availableVersion === item.version && <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent, #42c5d9)', fontWeight: 700 }}>Baixar atualização</a>}</div><button type="button" className="icon-button" aria-label="Remover aviso do histórico" onClick={() => dismissHistoryNotification(item.id)}><X size={15}/></button></div>)}</div>}
                 {taskNotifications.length > 0 && <div style={{ display: 'grid', gap: 10 }}><strong style={{ fontSize: 13 }}>Tarefas e cuidados</strong>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days === null ? 'Sem prazo: ' : task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due && !Number.isNaN(task.due.getTime()) ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div>}
-                {taskNotifications.length === 0 && notificationHistory.length === 0 && <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes ou avisos de atualização, eles aparecerão aqui.</p>}
+                {taskNotifications.length === 0 && historyNotifications.length === 0 && <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes ou avisos de atualização, eles aparecerão aqui.</p>}
               </section>}
             </div><div className="avatar small">{avatarInitial}</div></div>
         </header>
