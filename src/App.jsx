@@ -404,6 +404,8 @@ function Dashboard({ user, onSignOut }) {
   const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
   const [waterForm, setWaterForm] = useState({ aquariumId: '', testedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), temperature: '', ph: '', ammonia: '', nitrite: '', nitrate: '', notes: '' });
   const [phPhotoPreview, setPhPhotoPreview] = useState('');
+  const [phPhotoResult, setPhPhotoResult] = useState(null);
+  const [phPhotoError, setPhPhotoError] = useState('');
   useEffect(() => () => { if (phPhotoPreview) URL.revokeObjectURL(phPhotoPreview); }, [phPhotoPreview]);
   const [posts, setPosts] = useState(initialPosts);
   const [dataLoading, setDataLoading] = useState(true);
@@ -1735,12 +1737,66 @@ function Dashboard({ user, onSignOut }) {
               <div className="panel-heading"><div><h3><Camera size={19}/> Leitor de pH por foto — Labcon</h3><p>Compare seu tubo com a escala oficial antes de registrar o resultado.</p></div><Droplets size={21}/></div>
               <div className="ph-reader-instructions">
                 <p><strong>Como fazer o teste:</strong> use água até a marca 1 da proveta, pingue 6 gotas com o frasco na vertical, tampe, agite e aguarde 2 minutos.</p>
-                <p>Faça a leitura de preferência sob luz natural. Tire uma foto do tubo e compare visualmente com a escala oficial abaixo. A foto fica somente nesta tela e não é enviada nem salva.</p>
+                <p>Faça a leitura de preferência sob luz natural, sem flash. Depois de escolher a foto, toque no centro do líquido dentro do tubo para estimar a cor. A imagem é analisada no próprio aparelho e não é enviada nem salva.</p>
               </div>
-              <label className="field ph-photo-input"><span>Fotografar o tubo ou escolher uma imagem</span><input type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; setPhPhotoPreview(file ? URL.createObjectURL(file) : ''); }}/></label>
-              {phPhotoPreview && <img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon"/>}
+              <label className="field ph-photo-input"><span>Fotografar o tubo ou escolher uma imagem</span><input type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; setPhPhotoError(''); setPhPhotoResult(null); setPhPhotoPreview(file ? URL.createObjectURL(file) : ''); }}/></label>
+              {phPhotoPreview && <><p className="field-hint">Toque na parte central do líquido, evitando as bordas do vidro, reflexos e marcações.</p><img className="ph-photo-preview" src={phPhotoPreview} alt="Foto do tubo do teste de pH Labcon" onClick={async event => {
+                setPhPhotoError('');
+                setPhPhotoResult(null);
+                try {
+                  const image = new Image();
+                  image.src = phPhotoPreview;
+                  await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  const x = Math.round((event.clientX - bounds.left) / bounds.width * image.naturalWidth);
+                  const y = Math.round((event.clientY - bounds.top) / bounds.height * image.naturalHeight);
+                  const canvas = document.createElement('canvas');
+                  canvas.width = image.naturalWidth;
+                  canvas.height = image.naturalHeight;
+                  const context = canvas.getContext('2d', { willReadFrequently: true });
+                  context.drawImage(image, 0, 0);
+                  const radius = Math.max(2, Math.round(Math.min(image.naturalWidth, image.naturalHeight) * 0.008));
+                  const left = Math.max(0, Math.min(image.naturalWidth - 1, x - radius));
+                  const top = Math.max(0, Math.min(image.naturalHeight - 1, y - radius));
+                  const width = Math.min(radius * 2 + 1, image.naturalWidth - left);
+                  const height = Math.min(radius * 2 + 1, image.naturalHeight - top);
+                  const pixels = context.getImageData(left, top, width, height).data;
+                  let red = 0, green = 0, blue = 0, count = 0;
+                  for (let i = 0; i < pixels.length; i += 4) {
+                    if (pixels[i + 3] < 200) continue;
+                    red += pixels[i]; green += pixels[i + 1]; blue += pixels[i + 2]; count++;
+                  }
+                  if (!count) throw new Error('Não foi possível ler essa região da foto.');
+                  const rgb = [red / count, green / count, blue / count];
+                  const toLab = ([r,g,b]) => {
+                    const linear = [r,g,b].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+                    const x = (linear[0] * 0.4124 + linear[1] * 0.3576 + linear[2] * 0.1805) / 0.95047;
+                    const y = (linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722);
+                    const z = (linear[0] * 0.0193 + linear[1] * 0.1192 + linear[2] * 0.9505) / 1.08883;
+                    const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+                    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+                  };
+                  // Amostras iniciais calibradas visualmente pela escala Labcon; confirmar sempre na cartela impressa.
+                  const swatches = [
+                    { ph: 6.2, rgb: [222,210,87] }, { ph: 6.4, rgb: [196,211,94] },
+                    { ph: 6.6, rgb: [148,202,119] }, { ph: 6.8, rgb: [83,181,166] },
+                    { ph: 7.0, rgb: [43,161,191] }, { ph: 7.2, rgb: [26,139,205] },
+                    { ph: 7.5, rgb: [0,101,206] }
+                  ];
+                  const sampleLab = toLab(rgb);
+                  const ranked = swatches.map(item => ({ ...item, distance: Math.sqrt(toLab(item.rgb).reduce((sum,v,i) => sum + Math.pow(v - sampleLab[i], 2), 0)) })).sort((a,b) => a.distance - b.distance);
+                  const difference = ranked[1] ? ranked[1].distance - ranked[0].distance : 0;
+                  setPhPhotoResult({ ph: ranked[0].ph, rgb: rgb.map(Math.round), confidence: ranked[0].distance < 18 && difference > 4 ? 'Boa' : ranked[0].distance < 30 ? 'Moderada' : 'Baixa' });
+                  if (ranked[0].distance < 30) setWaterForm(current => ({ ...current, ph: String(ranked[0].ph.toFixed(1)) }));
+                  else setPhPhotoError('A cor ficou distante das referências. Tente outra foto sob luz natural, sem flash, ou faça a leitura manual pela tabela.');
+                } catch (error) {
+                  setPhPhotoError('Não foi possível analisar esse ponto. Escolha outra foto e toque novamente no centro do líquido.');
+                }
+              }}/></>}
+              {phPhotoResult && <div className="ph-photo-result"><strong>Estimativa pela foto: pH {phPhotoResult.ph.toFixed(1)}</strong><span>Confiança: {phPhotoResult.confidence}</span><small>Cor amostrada: RGB {phPhotoResult.rgb.join(', ')}. O valor foi sugerido no campo pH; confira e confirme na escala impressa antes de salvar.</small></div>}
+              {phPhotoError && <p className="note" role="status">{phPhotoError}</p>}
               <div className="ph-official-scale"><strong>Escala oficial Labcon Test pH Tropical</strong><a href="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" target="_blank" rel="noreferrer"><img src="https://www.alconpet.com.br/common/img/produto/tabela-ph.webp" alt="Tabela oficial de cores do teste Labcon pH Tropical"/></a><small>Faixa de leitura: pH 6,2 a 7,5. Toque na tabela para ampliá-la.</small></div>
-              <p className="note">A comparação é visual e assistida: a câmera não determina o pH automaticamente. Confira a escala, informe o valor no campo pH abaixo e revise antes de salvar. Iluminação, reflexos e câmera podem alterar a aparência das cores.</p>
+              <p className="note">A estimativa usa a cor de um ponto escolhido na foto e referências aproximadas da escala. Ela pode variar com iluminação, câmera, reflexos e transparência do tubo. Sempre confira a tabela original e confirme o valor antes de salvar; não use a estimativa como única base para corrigir a água.</p>
             </section>
             <form className="panel water-test-form" onSubmit={submitWaterTest}>
               <div className="panel-heading"><div><h3>Registrar medição</h3><p>Salve os resultados dos testes do seu aquário</p></div><Droplets size={21}/></div>
