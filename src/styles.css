@@ -483,3 +483,18 @@
   .top-actions .icon-button { min-width: 38px; min-height: 38px; }
   .topbar { gap: 8px; }
 }
+
+
+/* Leitor assistido de pH Labcon por foto */
+.ph-photo-reader{padding:22px;display:grid;gap:14px}
+.ph-reader-instructions{padding:12px 14px;border:1px solid rgba(90,170,190,.22);border-radius:11px;background:rgba(90,170,190,.07);color:#c4d9e4;font-size:12px;line-height:1.6}
+.ph-reader-instructions p{margin:0 0 7px}
+.ph-reader-instructions p:last-child{margin-bottom:0}
+.ph-photo-input input{width:100%;max-width:100%;padding:10px;border:1px dashed #477187;border-radius:10px;background:#0b2030;color:#dcecf4}
+.ph-photo-preview{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#061522}
+.ph-official-scale{display:grid;gap:8px;padding:13px;border:1px solid rgba(90,170,190,.2);border-radius:12px;background:#0a1e2d}
+.ph-official-scale strong{font-size:13px;color:#e6f4fa}
+.ph-official-scale a{display:block}
+.ph-official-scale img{display:block;width:100%;max-height:210px;object-fit:contain;border-radius:8px;background:#fff}
+.ph-official-scale small{font-size:11px;color:#9db8c8}
+@media(max-width:620px){.ph-photo-reader{padding:16px}}
