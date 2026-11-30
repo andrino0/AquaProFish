@@ -794,6 +794,32 @@ function Dashboard({ user, onSignOut }) {
   const save = (value, setter) => setter(value);
 
   const totalFish = useMemo(() => fishList.reduce((sum, item) => sum + Number(item.count || 0), 0), [fishList]);
+
+  // Indicadores orientativos baseados nos registros existentes.
+  const aquariumDashboard = useMemo(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const recentLimit = new Date(today); recentLimit.setDate(recentLimit.getDate() - 14);
+    return tanks.map(tank => {
+      const latestTest = waterTests.filter(test => String(test.aquarium_id) === String(tank.id)).sort((a, b) => new Date(b.tested_at) - new Date(a.tested_at))[0] || null;
+      const overdueTasks = tasks.filter(task => {
+        if (task.done || String(task.aquariumId) !== String(tank.id) || !task.dueDate) return false;
+        const due = new Date(String(task.dueDate).slice(0, 10) + 'T00:00:00');
+        return !Number.isNaN(due.getTime()) && due < today;
+      });
+      const activeHealth = healthRecords.filter(record => String(record.aquarium_id) === String(tank.id) && record.status !== 'recuperado');
+      const flags = [];
+      if (overdueTasks.length) flags.push(overdueTasks.length + ' cuidado(s) em atraso');
+      if (activeHealth.length) flags.push(activeHealth.length + ' ocorrência(s) de saúde em acompanhamento');
+      if (latestTest && latestTest.ammonia !== null && Number(latestTest.ammonia) > 0) flags.push('amônia detectada no último teste');
+      if (latestTest && latestTest.nitrite !== null && Number(latestTest.nitrite) > 0) flags.push('nitrito detectado no último teste');
+      const testedAt = latestTest ? new Date(latestTest.tested_at) : null;
+      const hasRecentTest = !!testedAt && !Number.isNaN(testedAt.getTime()) && testedAt >= recentLimit;
+      if (!latestTest) flags.push('nenhuma medição de água registrada');
+      else if (!hasRecentTest) flags.push('medição de água com mais de 14 dias');
+      const needsAttention = overdueTasks.length > 0 || activeHealth.length > 0 || (latestTest && ((latestTest.ammonia !== null && Number(latestTest.ammonia) > 0) || (latestTest.nitrite !== null && Number(latestTest.nitrite) > 0)));
+      return { tank, flags, status: needsAttention ? 'Atenção' : hasRecentTest ? 'Sem alertas' : 'Acompanhar' };
+    });
+  }, [tanks, waterTests, tasks, healthRecords]);
   const navItems = [
     { label: 'Início', icon: Home },
     { label: 'Aquários', icon: Waves },
@@ -1532,8 +1558,19 @@ function Dashboard({ user, onSignOut }) {
               <Stat icon={Waves} label="Meus aquários" value={tanks.length} note="Toque para gerenciar" tone="blue" onClick={() => setSection('Aquários')}/>
               <Stat icon={Fish} label="Total de peixes" value={totalFish} note="Toque para gerenciar" tone="cyan" onClick={() => setSection('Meus peixes')}/>
               <Stat icon={Activity} label="Tarefas pendentes" value={tasks.filter(t => !t.done).length} note="Toque para abrir a rotina" tone="purple" onClick={() => setSection('Rotina')}/>
-              <Stat icon={HeartPulse} label="Saúde dos aquários" value={tanks.filter(t => t.status === 'Estável').length + '/' + tanks.length} note="Toque para ver aquários" tone="green" onClick={() => setSection('Aquários')}/>
+              <Stat icon={HeartPulse} label="Saúde dos aquários" value={aquariumDashboard.filter(item => item.status === 'Sem alertas').length + '/' + tanks.length} note="Com medição recente e sem alertas registrados" tone="green" onClick={() => setSection('Aquários')}/>
             </div>
+            <section className="panel" style={{ marginBottom: 20 }}>
+              <div className="panel-heading"><div><h3>Estado dos aquários</h3><p>Alertas calculados a partir dos seus registros</p></div><span className="count-label">{aquariumDashboard.filter(item => item.status === "Atenção").length} em atenção</span></div>
+              {aquariumDashboard.length ? <div className="tank-list">
+                {aquariumDashboard.map(item => <button type="button" className="tank-row" key={item.tank.id} onClick={() => openTankDetail(item.tank)} style={{ width: "100%", textAlign: "left", border: 0, cursor: "pointer", background: "transparent", color: "inherit" }}>
+                  <div className="tank-icon"><Waves size={21}/></div><div className="tank-info"><strong>{item.tank.name}</strong><small>{item.flags.length ? item.flags.join(" • ") : "Medição recente e nenhum alerta registrado"}</small></div>
+                  <span className={item.status === "Atenção" || item.status === "Acompanhar" ? "tag warning" : "tag success"}>{item.status}</span>
+                </button>)}
+              </div> : <Empty title="Nenhum aquário cadastrado" text="Cadastre seu primeiro aquário para acompanhar os indicadores."/>}
+              <p className="note" style={{ marginBottom: 0 }}>Avisos orientativos: ausência de alertas não garante saúde da água ou dos peixes. Mantenha os testes e a observação em dia.</p>
+            </section>
+
             <div className="dashboard-grid">
               <section className="panel"><div className="panel-heading"><div><h3>Meus aquários</h3><p>Resumo dos seus ambientes</p></div><button className="text-button" onClick={() => setSection('Aquários')}>Ver todos <ChevronRight size={15}/></button></div>
                 <div className="tank-list">{tanks.slice(0,3).map(t => <div className="tank-row" key={t.id} role="button" tabIndex={0} onClick={() => openTankDetail(t)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') openTankDetail(t); }}><div className="tank-icon"><Waves size={21}/></div><div className="tank-info"><strong>{t.name}</strong><small>{t.volume} • {t.fish} peixes</small></div><span className={t.status === 'Atenção' ? 'tag warning' : 'tag success'}>{t.status}</span></div>)}</div>
