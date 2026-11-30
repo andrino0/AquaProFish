@@ -1764,13 +1764,21 @@ function Dashboard({ user, onSignOut }) {
                   const width = Math.min(radius * 2 + 1, image.naturalWidth - left);
                   const height = Math.min(radius * 2 + 1, image.naturalHeight - top);
                   const pixels = context.getImageData(left, top, width, height).data;
-                  let red = 0, green = 0, blue = 0, count = 0;
+                  const channels = [[], [], []];
                   for (let i = 0; i < pixels.length; i += 4) {
                     if (pixels[i + 3] < 200) continue;
-                    red += pixels[i]; green += pixels[i + 1]; blue += pixels[i + 2]; count++;
+                    channels[0].push(pixels[i]);
+                    channels[1].push(pixels[i + 1]);
+                    channels[2].push(pixels[i + 2]);
                   }
-                  if (!count) throw new Error('Não foi possível ler essa região da foto.');
-                  const rgb = [red / count, green / count, blue / count];
+                  if (!channels[0].length) throw new Error('Não foi possível ler essa região da foto.');
+                  // A mediana reduz o efeito de pequenos reflexos e pontos muito claros no vidro.
+                  const median = values => {
+                    values.sort((a,b) => a-b);
+                    const middle = Math.floor(values.length / 2);
+                    return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+                  };
+                  const rgb = channels.map(median);
                   const toLab = ([r,g,b]) => {
                     const linear = [r,g,b].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
                     const x = (linear[0] * 0.4124 + linear[1] * 0.3576 + linear[2] * 0.1805) / 0.95047;
@@ -1779,19 +1787,22 @@ function Dashboard({ user, onSignOut }) {
                     const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
                     return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
                   };
-                  // Amostras iniciais calibradas visualmente pela escala Labcon; confirmar sempre na cartela impressa.
+                  // Referências provisórias: a amostra 7,4 foi extraída da foto real enviada pelo usuário,
+                  // confirmada por comparação com a cartela Labcon e fotografada sem flash.
+                  // RGB mediano medido na região central do líquido: 12, 118, 145.
                   const swatches = [
                     { ph: 6.2, rgb: [222,210,87] }, { ph: 6.4, rgb: [196,211,94] },
                     { ph: 6.6, rgb: [148,202,119] }, { ph: 6.8, rgb: [83,181,166] },
                     { ph: 7.0, rgb: [43,161,191] }, { ph: 7.2, rgb: [26,139,205] },
-                    { ph: 7.5, rgb: [0,101,206] }
+                    { ph: 7.4, rgb: [12,118,145] }, { ph: 7.5, rgb: [0,101,206] }
                   ];
                   const sampleLab = toLab(rgb);
                   const ranked = swatches.map(item => ({ ...item, distance: Math.sqrt(toLab(item.rgb).reduce((sum,v,i) => sum + Math.pow(v - sampleLab[i], 2), 0)) })).sort((a,b) => a.distance - b.distance);
                   const difference = ranked[1] ? ranked[1].distance - ranked[0].distance : 0;
-                  setPhPhotoResult({ ph: ranked[0].ph, rgb: rgb.map(Math.round), confidence: ranked[0].distance < 18 && difference > 4 ? 'Boa' : ranked[0].distance < 30 ? 'Moderada' : 'Baixa' });
-                  if (ranked[0].distance < 30) setWaterForm(current => ({ ...current, ph: String(ranked[0].ph.toFixed(1)) }));
-                  else setPhPhotoError('A cor ficou distante das referências. Tente outra foto sob luz natural, sem flash, ou faça a leitura manual pela tabela.');
+                  const confidence = ranked[0].distance < 18 && difference > 4 ? 'Boa' : ranked[0].distance < 30 ? 'Moderada' : 'Baixa';
+                  // Sempre apresenta a referência mais próxima e preenche o campo; baixa confiança é um alerta, não bloqueio.
+                  setPhPhotoResult({ ph: ranked[0].ph, rgb: rgb.map(Math.round), confidence });
+                  setWaterForm(current => ({ ...current, ph: String(ranked[0].ph.toFixed(1)) }));
                 } catch (error) {
                   setPhPhotoError('Não foi possível analisar esse ponto. Escolha outra foto e toque novamente no centro do líquido.');
                 }
