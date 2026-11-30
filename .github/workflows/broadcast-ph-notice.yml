@@ -17,10 +17,15 @@ jobs:
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
         run: |
           test -n "$ONESIGNAL_REST_API_KEY"
-          curl --fail-with-body --silent --show-error https://api.onesignal.com/notifications             -H "Authorization: Key $ONESIGNAL_REST_API_KEY"             -H "Content-Type: application/json"             -d '{
+          response=$(curl --fail-with-body --silent --show-error https://api.onesignal.com/notifications \
+            -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
               "app_id": "'"$ONESIGNAL_APP_ID"'",
-              "included_segments": ["Subscribed Users"],
+              "included_segments": ["All"],
               "headings": {"pt-BR": "🐠 Novidade no AquaProFish!"},
               "contents": {"pt-BR": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!"},
               "url": "https://andrino0.github.io/AquaProFish/"
-            }'
+            }')
+          echo "$response" | jq '{id, errors}'
+          echo "$response" | jq -e '(.id != null and .id != "") and ((.errors // []) | length == 0)' >/dev/null
