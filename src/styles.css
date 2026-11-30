@@ -566,6 +566,12 @@
   .photo-lightbox>img{max-width:96vw;max-height:84vh}
 }
 
-/* Link da foto abre a imagem original em nova aba, no visualizador nativo do dispositivo */
-.photo-journal-image-button{display:block;width:100%;max-width:none;padding:0;border:0;background:#071522;overflow:hidden;text-decoration:none;cursor:zoom-in;}
-.photo-journal-image-button img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center;}
+/* Miniatura compacta e centralizada; toque abre a imagem original em tamanho completo */
+.photo-journal-card{width:100%;max-width:440px;margin-inline:auto;}
+.photo-journal-image-button{display:flex;width:100%;max-width:380px;height:190px;margin-inline:auto;padding:0;border:0;background:#071522;overflow:hidden;text-decoration:none;cursor:zoom-in;align-items:center;justify-content:center;}
+.photo-journal-image-button img{display:block;width:100%;height:190px;max-width:100%;object-fit:cover;object-position:center;}
+@media(max-width:640px){
+  .photo-journal-card{max-width:100%;}
+  .photo-journal-image-button{width:100%;max-width:340px;height:170px;}
+  .photo-journal-image-button img{height:170px;}
+}
