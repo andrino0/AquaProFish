@@ -17,7 +17,7 @@ jobs:
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
         run: |
           test -n "$ONESIGNAL_REST_API_KEY"
-          response=$(curl --fail-with-body --silent --show-error https://api.onesignal.com/notifications \
+          http_code=$(curl --silent --show-error --output response.json --write-out "%{http_code}" https://api.onesignal.com/notifications \
             -H "Authorization: Key $ONESIGNAL_REST_API_KEY" \
             -H "Content-Type: application/json" \
             -d '{
@@ -27,5 +27,7 @@ jobs:
               "contents": {"pt-BR": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!"},
               "url": "https://andrino0.github.io/AquaProFish/"
             }')
-          echo "$response" | jq '{id, errors}'
-          echo "$response" | jq -e '(.id != null and .id != "") and ((.errors // []) | length == 0)' >/dev/null
+          echo "HTTP: $http_code"
+          jq '{id, errors, error}' response.json
+          test "$http_code" -ge 200 && test "$http_code" -lt 300
+          jq -e '(.id != null and .id != "") and ((.errors // []) | length == 0)' response.json >/dev/null
