@@ -1348,21 +1348,33 @@ function Dashboard({ user, onSignOut }) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
     const completed = !task.done;
-    const { error } = await supabase.from('tasks').update({ completed }).eq('id', id).eq('user_id', user.id);
-    if (error) { setSaveError('Não foi possível atualizar a tarefa: ' + error.message); return; }
-    save(tasks.map(t => t.id === id ? { ...t, done: completed } : t), setTasks);
+
+    // Uma rotina recorrente reutiliza o mesmo registro: ao concluir,
+    // avança o vencimento e continua pendente para a próxima ocorrência.
+    // Assim, não cria uma nova linha no banco a cada conclusão.
     if (completed && task.recurrence && task.recurrence !== 'none') {
       const nextDue = nextRecurringDate(task.dueDate, task.recurrence);
-      const { data: nextTask, error: nextError } = await supabase.from('tasks').insert({
-        user_id: user.id, title: task.title, detail: task.detail || null,
-        due_date: nextDue, completed: false, recurrence: task.recurrence, generated_from: task.id, category: task.category || 'other', aquarium_id: task.aquariumId || null
-      }).select().maybeSingle();
-      if (nextError && nextError.code !== '23505') {
-        setSaveError('A tarefa foi concluída, mas não foi possível criar a próxima repetição: ' + nextError.message);
-      } else if (nextTask) {
-        setTasks(current => [{ id: nextTask.id, title: nextTask.title, detail: nextTask.detail || '', dueDate: nextTask.due_date || '', recurrence: nextTask.recurrence || 'none', generatedFrom: nextTask.generated_from, category: nextTask.category || 'other', aquariumId: nextTask.aquarium_id || '', done: false }, ...current]);
+      const { data, error } = await supabase
+        .from('tasks')
+        .update({ completed: false, due_date: nextDue })
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .select()
+        .single();
+      if (error) {
+        setSaveError('Não foi possível programar a próxima repetição: ' + error.message);
+        return;
       }
+      setTasks(current => current.map(item => item.id === id
+        ? { ...item, dueDate: data.due_date || nextDue, done: false }
+        : item
+      ));
+      return;
     }
+
+    const { error } = await supabase.from('tasks').update({ completed }).eq('id', id).eq('user_id', user.id);
+    if (error) { setSaveError('Não foi possível atualizar a tarefa: ' + error.message); return; }
+    setTasks(current => current.map(item => item.id === id ? { ...item, done: completed } : item));
   }
   async function deleteFish(fish) {
     if (!(await confirmAction('Excluir o peixe "' + fish.name + '"? Esta ação não pode ser desfeita.'))) return;
