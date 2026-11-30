@@ -538,3 +538,15 @@
     height: 105px;
   }
 }
+
+
+/* Diário de fotos: cartão ocupa a largura disponível e imagem abre em tela cheia */
+.photo-journal-grid{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.photo-journal-card{width:100%;min-width:0}
+.photo-journal-image-button{display:block;width:100%;max-width:none;padding:0;border:0;background:#071522;cursor:zoom-in;overflow:hidden}
+.photo-journal-image-button img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:16/10;object-fit:cover}
+.photo-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:56px 12px 58px;background:rgba(0,0,0,.94);overscroll-behavior:contain}
+.photo-lightbox>img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
+.photo-lightbox-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff55;border-radius:50%;background:#142b3b;color:#fff;cursor:pointer}
+.photo-lightbox-caption{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:16px;right:16px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
+@media(max-width:640px){.photo-journal-grid{grid-template-columns:minmax(0,1fr)}.photo-journal-image-button img{aspect-ratio:16/10}.photo-lightbox{padding-left:6px;padding-right:6px}}
