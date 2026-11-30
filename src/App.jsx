@@ -418,7 +418,21 @@ function Dashboard({ user, onSignOut }) {
   const [updateCheckMessage, setUpdateCheckMessage] = useState('');
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationHistoryKey = 'aquaprofishNotificationHistory-' + (user?.id || 'guest');
+  const [notificationHistory, setNotificationHistory] = useState(() => readStore('aquaprofishNotificationHistory-' + (user?.id || 'guest'), []));
   const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(notificationHistoryKey, JSON.stringify(notificationHistory.slice(0, 30)));
+    } catch (error) {
+      console.warn('AquaProFish: não foi possível salvar o histórico de notificações:', error);
+    }
+  }, [notificationHistoryKey, notificationHistory]);
+
+  function dismissHistoryNotification(id) {
+    setNotificationHistory(current => current.filter(item => item.id !== id));
+  }
   const [confirmDialog, setConfirmDialog] = useState(null);
   const confirmResolver = useRef(null);
 
@@ -481,6 +495,21 @@ function Dashboard({ user, onSignOut }) {
         if (active) {
           setAvailableVersion(newer ? latest : '');
           setUpdateCheckMessage(newer ? '' : 'Você já está usando a versão mais recente.');
+          if (latest) {
+            setNotificationHistory(current => {
+              if (current.some(item => item.id === 'update-' + latest)) return current;
+              return [{
+                id: 'update-' + latest,
+                type: 'update',
+                version: latest,
+                title: 'AquaProFish ' + latest + ' publicado',
+                message: newer
+                  ? 'Uma nova versão está disponível para baixar.'
+                  : 'Esta versão já está instalada. O aviso foi mantido no histórico.',
+                createdAt: new Date().toISOString()
+              }, ...current].slice(0, 30);
+            });
+          }
         }
       } catch (error) {
         if (active) setUpdateCheckMessage('Não foi possível verificar agora. Tente novamente mais tarde.');
@@ -1529,12 +1558,13 @@ function Dashboard({ user, onSignOut }) {
           <div className="breadcrumb">AquaProFish <ChevronRight size={14}/> <strong>{section}</strong></div>
           <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><div style={{ position: 'relative' }}>
               <button type="button" className="icon-button" aria-label="Abrir central de lembretes" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)} style={{ position: 'relative' }}>
-                <Bell size={19}/>{(taskNotifications.length + (availableVersion ? 1 : 0)) > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length + (availableVersion ? 1 : 0)}</span>}
+                <Bell size={19}/>{(taskNotifications.length + notificationHistory.length) > 0 && <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, borderRadius: 10, background: '#e05252', color: '#fff', fontSize: 10, lineHeight: '16px', textAlign: 'center', padding: '0 3px' }}>{taskNotifications.length + notificationHistory.length}</span>}
               </button>
               {notificationsOpen && <section role="dialog" aria-label="Central de lembretes" style={{ position: 'absolute', right: 0, top: 'calc(100% + 10px)', zIndex: 1000, width: 'min(340px, calc(100vw - 32px))', maxHeight: 420, overflowY: 'auto', padding: 16, borderRadius: 14, background: 'var(--panel, #102536)', color: 'var(--text, #fff)', border: '1px solid var(--border, #294253)', boxShadow: '0 12px 36px rgba(0,0,0,.28)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}><strong>Notificações</strong><button type="button" className="icon-button" aria-label="Fechar notificações" onClick={() => setNotificationsOpen(false)}><X size={16}/></button></div>
-                {availableVersion && <div style={{ display: 'grid', gap: 6, marginBottom: 10, padding: 11, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'rgba(34,197,94,.10)' }}><strong>Nova versão {availableVersion} disponível!</strong><small>Atualize o AquaProFish para receber as novidades e correções.</small><a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent, #42c5d9)', fontWeight: 700 }}>Baixar atualização</a></div>}
-                {taskNotifications.length ? <div style={{ display: 'grid', gap: 10 }}>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days === null ? 'Sem prazo: ' : task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due && !Number.isNaN(task.due.getTime()) ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div> : !availableVersion ? <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes ou uma atualização, elas aparecerão aqui.</p> : null}
+                {notificationHistory.length > 0 && <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}><strong style={{ fontSize: 13 }}>Histórico de avisos</strong>{notificationHistory.map(item => <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'start', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'rgba(34,197,94,.07)' }}><div style={{ display: 'grid', gap: 5 }}><strong>{item.title}</strong><small style={{ opacity: .8 }}>{item.message}</small><small style={{ opacity: .65 }}>{item.createdAt ? new Date(item.createdAt).toLocaleString('pt-BR') : ''}</small>{item.type === 'update' && availableVersion === item.version && <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent, #42c5d9)', fontWeight: 700 }}>Baixar atualização</a>}</div><button type="button" className="icon-button" aria-label="Remover aviso do histórico" onClick={() => dismissHistoryNotification(item.id)}><X size={15}/></button></div>)}</div>}
+                {taskNotifications.length > 0 && <div style={{ display: 'grid', gap: 10 }}><strong style={{ fontSize: 13 }}>Tarefas e cuidados</strong>{taskNotifications.map(task => <button type="button" key={task.id} onClick={() => { setNotificationsOpen(false); setSection('Rotina'); }} style={{ textAlign: 'left', padding: 10, borderRadius: 10, border: '1px solid var(--border, #294253)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}><strong style={{ display: 'block' }}>{task.days === null ? 'Sem prazo: ' : task.days < 0 ? 'Em atraso: ' : task.days === 0 ? 'Para hoje: ' : 'Em breve: '}{task.title}</strong><small style={{ opacity: .78 }}>{task.due && !Number.isNaN(task.due.getTime()) ? (task.due.toLocaleDateString('pt-BR') + (task.days < 0 ? ' · Atrasada' : task.days === 0 ? ' · Para hoje' : '')) : 'Sem prazo definido'} · {taskCategories.find(category => category.value === task.category)?.label || 'Outros cuidados'}</small></button>)}</div>}
+                {taskNotifications.length === 0 && notificationHistory.length === 0 && <p style={{ margin: 0, opacity: .8, fontSize: 13 }}>Tudo em dia! Quando houver tarefas pendentes ou avisos de atualização, eles aparecerão aqui.</p>}
               </section>}
             </div><div className="avatar small">{avatarInitial}</div></div>
         </header>
