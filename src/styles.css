@@ -565,3 +565,7 @@
   .photo-lightbox{padding:6vh 2vw}
   .photo-lightbox>img{max-width:96vw;max-height:84vh}
 }
+
+/* Link da foto abre a imagem original em nova aba, no visualizador nativo do dispositivo */
+.photo-journal-image-button{display:block;width:100%;max-width:none;padding:0;border:0;background:#071522;overflow:hidden;text-decoration:none;cursor:zoom-in;}
+.photo-journal-image-button img{display:block;width:100%;max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center;}
