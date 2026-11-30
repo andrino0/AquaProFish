@@ -39,6 +39,7 @@ jobs:
           message="${INPUT_MESSAGE:-$ANNOUNCEMENT_MESSAGE}"
           if [ -z "$title" ] || [ -z "$message" ]; then
             echo "Nenhum aviso informado. Nenhuma notificação foi enviada."
+            echo "SKIP_ANNOUNCEMENT=true" >> "$GITHUB_ENV"
             exit 0
           fi
           jq -n --arg title "$title" --arg message "$message" \
@@ -46,7 +47,7 @@ jobs:
           echo "Aviso preparado."
 
       - name: Registrar aviso no histórico central do Supabase
-        if: success()
+        if: success() && env.SKIP_ANNOUNCEMENT != 'true'
         run: |
           test -s announcement.json
           test -n "$SUPABASE_SERVICE_ROLE_KEY"
@@ -63,6 +64,7 @@ jobs:
           echo "Aviso registrado no histórico central."
 
       - name: Enviar notificação pelo OneSignal
+        if: success() && env.SKIP_ANNOUNCEMENT != 'true'
         run: |
           test -n "$ONESIGNAL_REST_API_KEY"
           title=$(jq -r '.title' announcement.json)
