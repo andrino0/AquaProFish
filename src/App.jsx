@@ -425,7 +425,9 @@ function Dashboard({ user, onSignOut }) {
   const [notificationHistory, setNotificationHistory] = useState(() => readStore('aquaprofishNotificationHistory-' + (user?.id || 'guest'), []));
   const [cloudAnnouncements, setCloudAnnouncements] = useState([]);
   const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
+  // Avisos de atualização só aparecem enquanto a versão publicada for superior à instalada.
   const historyNotifications = [...cloudAnnouncements, ...notificationHistory]
+    .filter(item => item.type !== 'update' || (item.version && isVersionNewer(item.version, APP_VERSION)))
     .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
     .slice(0, 30);
 
@@ -582,21 +584,22 @@ function Dashboard({ user, onSignOut }) {
         if (active) {
           setAvailableVersion(newer ? latest : '');
           setUpdateCheckMessage(newer ? '' : 'Você já está usando a versão mais recente.');
-          if (latest) {
-            setNotificationHistory(current => {
-              if (current.some(item => item.id === 'update-' + latest)) return current;
-              return [{
-                id: 'update-' + latest,
-                type: 'update',
-                version: latest,
-                title: 'AquaProFish ' + latest + ' publicado',
-                message: newer
-                  ? 'Uma nova versão está disponível para baixar.'
-                  : 'Esta versão já está instalada. O aviso foi mantido no histórico.',
-                createdAt: new Date().toISOString()
-              }, ...current].slice(0, 30);
-            });
-          }
+          setNotificationHistory(current => {
+            // Remove avisos de versões já instaladas ou superadas.
+            const withoutResolvedUpdates = current.filter(item =>
+              item.type !== 'update' || (item.version && isVersionNewer(item.version, APP_VERSION))
+            );
+            if (!newer) return withoutResolvedUpdates;
+            if (withoutResolvedUpdates.some(item => item.id === 'update-' + latest)) return withoutResolvedUpdates;
+            return [{
+              id: 'update-' + latest,
+              type: 'update',
+              version: latest,
+              title: 'AquaProFish ' + latest + ' publicado',
+              message: 'Uma nova versão está disponível para baixar.',
+              createdAt: new Date().toISOString()
+            }, ...withoutResolvedUpdates].slice(0, 30);
+          });
         }
       } catch (error) {
         if (active) setUpdateCheckMessage('Não foi possível verificar agora. Tente novamente mais tarde.');
