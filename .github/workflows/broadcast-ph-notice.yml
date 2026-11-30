@@ -1,0 +1,26 @@
+name: Enviar aviso do teste de pH
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/broadcast-ph-notice.yml
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar notificação pelo OneSignal
+        env:
+          ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+        run: |
+          test -n "$ONESIGNAL_REST_API_KEY"
+          curl --fail-with-body --silent --show-error https://api.onesignal.com/notifications             -H "Authorization: Key $ONESIGNAL_REST_API_KEY"             -H "Content-Type: application/json"             -d '{
+              "app_id": "'"$ONESIGNAL_APP_ID"'",
+              "included_segments": ["Subscribed Users"],
+              "headings": {"pt-BR": "🐠 Novidade no AquaProFish!"},
+              "contents": {"pt-BR": "Agora você pode enviar uma foto do teste Labcon e receber uma estimativa grátis do pH. Abra o AquaProFish e teste agora!"},
+              "url": "https://andrino0.github.io/AquaProFish/"
+            }'
