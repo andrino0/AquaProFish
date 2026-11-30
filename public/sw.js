@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aquaprofish-pwa-v2';
+const CACHE_NAME = 'aquaprofish-pwa-v3';
 const APP_ROOT = '/AquaProFish/';
 const CORE_ASSETS = [APP_ROOT, APP_ROOT + 'manifest.webmanifest', APP_ROOT + 'aquaprofish-logo.png'];
 
@@ -19,23 +19,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.includes('/rest/v1/') || url.pathname.includes('/auth/v1/')) return;
+  if (!url.pathname.startsWith(APP_ROOT)) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(APP_ROOT, copy));
-      return response;
-    }).catch(() => caches.match(APP_ROOT)));
-    return;
-  }
-
-  if (url.pathname.startsWith(APP_ROOT)) {
-    event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+  // Sempre tenta buscar a versão publicada; usa o cache somente sem conexão.
+  event.respondWith(
+    fetch(request).then(response => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        const cacheKey = request.mode === 'navigate' ? APP_ROOT : request;
+        caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy));
       }
       return response;
-    })));
-  }
+    }).catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (request.mode === 'navigate') {
+        const app = await caches.match(APP_ROOT);
+        if (app) return app;
+      }
+      return Response.error();
+    })
+  );
 });
