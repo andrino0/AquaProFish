@@ -864,3 +864,8 @@
 @media(max-width:640px){.tank-journal-upload .form-two{grid-template-columns:1fr}.tank-journal-upload .primary-button{width:100%;justify-content:center}}
 
 /* Diário do aquário: versão com envio direto dentro do aquário. */
+
+/* Logomarca oficial no cabeçalho principal */
+.topbar-brand-logo{display:block;width:112px;height:48px;object-fit:contain;object-position:left center;flex:0 0 auto;margin-right:10px}
+@media(max-width:760px){.topbar-brand-logo{width:92px;height:42px;margin-left:5px;margin-right:4px}.breadcrumb{font-size:9px;gap:5px}}
+@media(max-width:390px){.topbar-brand-logo{width:78px;height:38px}.breadcrumb{font-size:8px}}
