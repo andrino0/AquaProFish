@@ -1,16 +1,12 @@
 name: Deploy AquaProFish live update to Capgo
 
-"on":
+on:
   push:
-    branches: [main]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: aquaprofish-capgo-production
-  cancel-in-progress: false
 
 jobs:
   deploy-live-update:
@@ -23,20 +19,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build web bundle for Capacitor
         run: npx vite build --base=./ --outDir dist-capgo
 
       - name: Verify generated bundle
-        run: |
-          test -s dist-capgo/index.html
-          echo "Capacitor live-update bundle generated successfully."
+        run: test -s dist-capgo/index.html
 
-      - name: Upload live update to Capgo (increment patch: 19 to 20)
+      - name: Upload live update to Capgo (bundle 20)
         env:
           CAPGO_API_KEY: ${{ secrets.CAPGO_API_KEY }}
         run: |
