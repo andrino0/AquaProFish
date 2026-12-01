@@ -402,6 +402,7 @@ function Dashboard({ user, onSignOut }) {
   const [equipmentMaintenance, setEquipmentMaintenance] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [photoEntries, setPhotoEntries] = useState([]);
+  const [selectedJournalPhoto, setSelectedJournalPhoto] = useState(null);
   const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
   const [waterForm, setWaterForm] = useState({ aquariumId: '', testedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), temperature: '', ph: '', ammonia: '', nitrite: '', nitrate: '', notes: '' });
   const [phPhotoPreview, setPhPhotoPreview] = useState('');
@@ -1996,10 +1997,11 @@ function Dashboard({ user, onSignOut }) {
           {section === 'Diário de fotos' && <section className="panel page-panel photo-journal-layout">
             <div className="panel-heading"><div><h3>Evolução dos seus aquários</h3><p>Fotos privadas, visíveis somente na sua conta</p></div><Camera size={21}/></div>
             {photoEntries.length ? <div className="photo-journal-grid">{photoEntries.map(photo => <article className="photo-journal-card" key={photo.id}>
-              {photo.signedUrl ? <a className="photo-journal-image-button" href={photo.signedUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir foto ampliada: ${photo.caption || 'Registro do aquário'}`}><img src={photo.signedUrl} alt={photo.caption || 'Foto do diário AquaProFish'} loading="lazy"/></a> : <div className="photo-unavailable">Foto indisponível. Abra o app novamente para renovar o acesso.</div>}
+              {photo.signedUrl ? <button type="button" className="photo-journal-image-button" onClick={() => setSelectedJournalPhoto(photo)} aria-label={`Ampliar foto: ${photo.caption || 'Registro do aquário'}`}><img src={photo.signedUrl} alt={photo.caption || 'Foto do diário AquaProFish'} loading="lazy"/><span className="photo-zoom-hint">Toque para ampliar</span></button> : <div className="photo-unavailable">Foto indisponível. Abra o app novamente para renovar o acesso.</div>}
               <div className="photo-journal-copy"><strong>{photo.caption || 'Registro do aquário'}</strong><small>{tanks.find(tank => tank.id === photo.aquarium_id)?.name || 'Sem aquário definido'} • {new Date(photo.taken_at + 'T12:00:00').toLocaleDateString('pt-BR')}</small><button type="button" className="danger-icon-button" onClick={() => deletePhotoEntry(photo)} aria-label="Excluir foto do diário"><Trash2 size={14}/> Excluir</button></div>
             </article>)}</div> : <Empty title="Seu diário ainda está vazio" text="Adicione fotos para comparar cores, crescimento e mudanças no aquário ao longo do tempo."/>}
             <p className="note">As imagens do diário ficam em armazenamento privado e os links de visualização expiram periodicamente; ao abrir o app, o acesso é renovado.</p>
+            {selectedJournalPhoto && <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada do aquário" onClick={() => setSelectedJournalPhoto(null)}><button type="button" className="photo-lightbox-back" onClick={() => setSelectedJournalPhoto(null)}><ChevronRight size={19}/> Voltar</button><img src={selectedJournalPhoto.signedUrl} alt={selectedJournalPhoto.caption || 'Foto ampliada do diário AquaProFish'} onClick={event => event.stopPropagation()}/><p>{selectedJournalPhoto.caption || 'Registro do aquário'}</p></div>}
           </section>}
 
           {section === 'Reprodução e alevinos' && <section className="breeding-layout">
