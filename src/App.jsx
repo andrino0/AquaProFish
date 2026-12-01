@@ -1173,8 +1173,8 @@ function Dashboard({ user, onSignOut }) {
     if (error) { setSaveError('Não foi possível excluir a despesa: ' + error.message); return; }
     setExpenses(current => current.filter(value => value.id !== item.id));
   }
-  async function submitPhotoEntry(e) {
-    e.preventDefault();
+  async function submitPhotoEntry(e, aquariumIdOverride = null) {
+    e?.preventDefault();
     const file = form.imageFile;
     if (!file) { setSaveError('Escolha uma foto para o diário.'); return; }
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { setSaveError('Use uma imagem JPG, PNG ou WebP de até 10 MB.'); return; }
@@ -1185,13 +1185,15 @@ function Dashboard({ user, onSignOut }) {
     const { error: uploadError } = await supabase.storage.from('aquaprofish-journal').upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
     if (uploadError) { setSaveError('Não foi possível enviar a foto: ' + uploadError.message); setPhotoUploadBusy(false); return; }
     const { data, error } = await supabase.from('photo_journal').insert({
-      user_id: user.id, aquarium_id: form.aquariumId || null, image_path: path,
+      user_id: user.id, aquarium_id: aquariumIdOverride || form.aquariumId || null, image_path: path,
       caption: form.caption?.trim() || null, taken_at: form.takenAt || localDateISO()
     }).select().single();
     if (error) { await supabase.storage.from('aquaprofish-journal').remove([path]); setSaveError('A foto foi enviada, mas não foi possível salvar o registro: ' + error.message); setPhotoUploadBusy(false); return; }
     const { data: signed } = await supabase.storage.from('aquaprofish-journal').createSignedUrl(path, 86400);
     setPhotoEntries(current => [{ ...data, signedUrl: signed?.signedUrl || '' }, ...current]);
-    setPhotoUploadBusy(false); setModal('');
+    setPhotoUploadBusy(false);
+    if (modal === 'photoEntry') setModal('');
+    else setForm(current => ({ ...current, imageFile: null, caption: '', takenAt: localDateISO() }));
   }
   async function deletePhotoEntry(photo) {
     if (!(await confirmAction('Excluir esta foto do diário? Esta ação também remove o arquivo privado.'))) return;
@@ -1757,7 +1759,16 @@ function Dashboard({ user, onSignOut }) {
               <div className="panel-heading"><div><h3><Stethoscope size={18}/> Observações e saúde</h3><p>Ocorrências registradas para este aquário</p></div></div>
               {selectedTankHealth.length ? <div className="health-record-list">{selectedTankHealth.slice(0,8).map(record => <article className="health-record-card" key={record.id}><strong>{record.fish_name || 'Peixe não identificado'}</strong><small>{new Date(record.recorded_at).toLocaleString('pt-BR')} · {record.status || 'Em observação'}</small><p>{record.symptoms}</p>{record.notes && <p>{record.notes}</p>}</article>)}</div> : <Empty title="Nenhuma ocorrência registrada" text="As observações de saúde e cuidados dos peixes aparecerão nesta área."/>}
             </section>
-            {selectedTankPhotos.length > 0 && <section className="panel page-panel"><div className="panel-heading"><div><h3><Camera size={18}/> Diário de fotos</h3><p>{selectedTankPhotos.length} registro(s)</p></div></div><div className="tank-detail-photo-grid">{selectedTankPhotos.slice(0,6).map(photo => <figure key={photo.id}><button type="button" className="tank-detail-photo-button" onClick={() => setSelectedJournalPhoto({ ...photo, caption: photo.caption || 'Registro visual' })} aria-label={`Ampliar foto: ${photo.caption || 'Foto do aquário'}`}><img className="user-uploaded-photo-preview" src={photo.signedUrl} alt={photo.caption || 'Foto do aquário'}/></button><figcaption>{photo.caption || 'Registro visual'} · {new Date(photo.taken_at + 'T12:00:00').toLocaleDateString('pt-BR')}</figcaption><button type="button" className="danger-icon-button" onClick={() => deletePhotoEntry(photo)} aria-label="Excluir foto do diário" title="Excluir foto"><Trash2 size={14}/> Excluir</button></figure>)}</div>{selectedJournalPhoto && <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada do aquário" onClick={() => setSelectedJournalPhoto(null)}><button type="button" className="photo-lightbox-back" onClick={() => setSelectedJournalPhoto(null)}><X size={19}/> Voltar</button><img src={selectedJournalPhoto.signedUrl} alt={selectedJournalPhoto.caption || 'Foto ampliada do aquário'} onClick={event => event.stopPropagation()}/><p>{selectedJournalPhoto.caption || 'Foto do aquário'}</p></div>}</section>}
+            <section className="panel page-panel tank-journal-panel">
+              <div className="panel-heading"><div><h3><Camera size={18}/> Diário do aquário</h3><p>{selectedTankPhotos.length} foto(s) registrada(s) neste aquário</p></div></div>
+              <form className="tank-journal-upload" onSubmit={e => submitPhotoEntry(e, selectedTank.id)}>
+                <label className="field"><span>Selecionar uma foto (JPG, PNG ou WebP; até 10 MB)</span><input key={selectedTankPhotos.length} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setForm(current => ({ ...current, aquariumId: selectedTank.id, imageFile: e.target.files?.[0] || null }))}/></label>
+                <div className="form-two"><label className="field"><span>Data da foto</span><input type="date" value={form.takenAt || localDateISO()} onChange={e => setForm(current => ({ ...current, takenAt: e.target.value, aquariumId: selectedTank.id }))}/></label><label className="field"><span>Legenda (opcional)</span><input value={form.caption || ''} onChange={e => setForm(current => ({ ...current, caption: e.target.value, aquariumId: selectedTank.id }))} placeholder="Ex.: evolução dos peixes"/></label></div>
+                <button type="submit" className="primary-button" disabled={photoUploadBusy || !form.imageFile}>{photoUploadBusy ? 'Enviando foto...' : 'Enviar foto para este aquário'}</button>
+              </form>
+              {selectedTankPhotos.length ? <div className="tank-detail-photo-grid">{selectedTankPhotos.slice(0,6).map(photo => <figure key={photo.id}><button type="button" className="tank-detail-photo-button" onClick={() => setSelectedJournalPhoto({ ...photo, caption: photo.caption || 'Registro visual' })} aria-label={`Ampliar foto: ${photo.caption || 'Foto do aquário'}`}><img className="user-uploaded-photo-preview" src={photo.signedUrl} alt={photo.caption || 'Foto do aquário'}/></button><figcaption>{photo.caption || 'Registro visual'} · {new Date(photo.taken_at + 'T12:00:00').toLocaleDateString('pt-BR')}</figcaption><button type="button" className="danger-icon-button" onClick={() => deletePhotoEntry(photo)} aria-label="Excluir foto do diário" title="Excluir foto"><Trash2 size={14}/> Excluir</button></figure>)}</div> : <Empty title="Este diário ainda está vazio" text="Escolha uma foto acima para começar o histórico visual deste aquário."/ >}
+              {selectedJournalPhoto && <div className="photo-lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada do aquário" onClick={() => setSelectedJournalPhoto(null)}><button type="button" className="photo-lightbox-back" onClick={() => setSelectedJournalPhoto(null)}><X size={19}/> Voltar</button><img src={selectedJournalPhoto.signedUrl} alt={selectedJournalPhoto.caption || 'Foto ampliada do aquário'} onClick={event => event.stopPropagation()}/><p>{selectedJournalPhoto.caption || 'Foto do aquário'}</p></div>}
+            </section>
           </section> : <section className="panel page-panel"><Empty title="Aquário não encontrado" text="Volte à lista e selecione um aquário cadastrado."/></section>)}
 
           {section === 'Meus peixes' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Cadastro de peixes</h3><p>Pesquise e acompanhe seus animais</p></div><div className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar peixe..."/></div></div><div className="fish-table"><div className="table-head"><span>PEIXE / VARIEDADE</span><span>ESPÉCIE</span><span>AQUÁRIO</span><span>QUANTIDADE</span></div>{filteredFish.map(f => <div className="table-row" key={f.id}><div className="fish-name"><div className="fish-avatar"><Fish size={19}/></div><strong>{f.name}</strong></div><span>{f.species}</span><span>{f.tank}</span><div className="fish-count-actions"><strong>{f.count}</strong><button type="button" className="text-button" onClick={() => editFish(f)}><Pencil size={14}/> Editar</button><button type="button" className="danger-icon-button" onClick={() => deleteFish(f)} aria-label="Excluir peixe" title="Excluir peixe"><Trash2 size={14}/></button></div></div>)}{!filteredFish.length && <Empty title="Nenhum peixe encontrado" text="Tente outro termo de busca ou cadastre um peixe."/>}</div></section>}
