@@ -1,0 +1,132 @@
+name: Notify AquaProFish installations that missed the update
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      confirm_send:
+        description: "Digite ENVIAR para autorizar um envio manual (a janela de 24h continua obrigatória)"
+        required: true
+        default: "NAO"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aquaprofish-stale-update-notification
+  cancel-in-progress: false
+
+jobs:
+  notify-stale-installations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check release age, version and duplicate-send protection
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          CONFIRM_SEND: ${{ inputs.confirm_send }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$CONFIRM_SEND" != "ENVIAR" ]; then
+            echo "Envio manual não autorizado. Nada será enviado."
+            exit 0
+          fi
+
+          RELEASE="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/apk-latest")"
+          VERSION="$(printf '%s' "$RELEASE" | jq -r '.body // ""' | sed -n 's/^Versão: //p' | head -n 1)"
+          ASSET_DATE="$(printf '%s' "$RELEASE" | jq -r '.assets[] | select(.name == "AquaProFish.apk") | .created_at' | head -n 1)"
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+
+          if [ -z "$VERSION" ] || [ -z "$ASSET_DATE" ]; then
+            echo "Não foi possível confirmar a versão e a data do APK publicado. Envio cancelado."
+            exit 0
+          fi
+
+          if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "O APK mais recente ($VERSION) não corresponde à versão atual do projeto ($PACKAGE_VERSION). Envio cancelado."
+            exit 0
+          fi
+
+          ASSET_EPOCH="$(date -u -d "$ASSET_DATE" +%s)"
+          NOW_EPOCH="$(date -u +%s)"
+          AGE_SECONDS=$((NOW_EPOCH - ASSET_EPOCH))
+
+          if [ "$AGE_SECONDS" -lt 86400 ]; then
+            echo "Ainda não completou 24 horas desde a publicação do APK. Nenhum push será enviado."
+            exit 0
+          fi
+
+          MARKER="notify-sent-$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$MARKER" >/dev/null 2>&1; then
+            echo "A versão $VERSION já teve notificação enviada. Evitando duplicidade."
+            exit 0
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "marker=$MARKER" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "A versão $VERSION está publicada há pelo menos 24 horas e ainda não foi notificada."
+
+      - name: Send push only to installations on a different (older) version
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
+            echo "::error::ONESIGNAL_REST_API_KEY não configurada. Nenhum push enviado."
+            exit 1
+          fi
+
+          jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg version "$VERSION" \
+            '{
+              app_id: $app_id,
+              target_channel: "push",
+              filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
+              headings: {pt: "AquaProFish: atualização disponível", en: "AquaProFish: update available"},
+              contents: {
+                pt: ("A versão " + $version + " do AquaProFish está disponível. Se o aplicativo não atualizou automaticamente, toque para baixar e instalar por cima da versão atual."),
+                en: ("AquaProFish version " + $version + " is available. If your app did not update automatically, tap to download and install over the current version.")
+              },
+              url: "https://is.gd/baixaraquapro"
+            }' > onesignal-payload.json
+
+          RESPONSE="$(curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "https://api.onesignal.com/notifications?c=push" \
+            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data-binary @onesignal-payload.json)"
+
+          echo "$RESPONSE" | jq .
+          if ! echo "$RESPONSE" | jq -e '(.id // "") != "" and ((.errors // []) | length == 0)' >/dev/null; then
+            echo "::error::OneSignal não confirmou o envio. O marcador não será criado."
+            exit 1
+          fi
+          echo "OneSignal aceitou a notificação da versão $VERSION."
+
+      - name: Mark this version as already notified
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MARKER: ${{ steps.gate.outputs.marker }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$MARKER"
+          git push origin "refs/tags/$MARKER"
+          echo "Marcador $MARKER criado para impedir notificações duplicadas."
