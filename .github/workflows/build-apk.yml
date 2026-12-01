@@ -3,6 +3,10 @@ name: Build AquaProFish APK
 on:
   push:
     branches: ["main", "desenvolvimento/2.0.0", "release/aquaprofish-2.0.1-completo", "release/aquaprofish-2.0.2-completo", "release/aquaprofish-2.0.3-completo"]
+    paths-ignore:
+      - ".github/workflows/**"
+      - "README*"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
