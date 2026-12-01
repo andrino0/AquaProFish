@@ -576,3 +576,103 @@
   .photo-journal-card{max-width:340px;width:100%;}
   .photo-journal-image-button,.photo-journal-image-button img{height:170px;}
 }
+
+
+/* Diário de fotos: miniaturas largas no celular e visualização integral */
+.photo-journal-grid{
+  display:grid;
+  width:100%;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:stretch;
+  gap:18px;
+}
+.photo-journal-card{
+  width:100%;
+  max-width:720px;
+  min-width:0;
+  margin:0 auto;
+}
+.photo-journal-image-button{
+  position:relative;
+  display:block;
+  width:100%;
+  max-width:none;
+  height:clamp(220px,62vw,420px);
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-radius:14px;
+  background:#071522;
+  cursor:zoom-in;
+}
+.photo-journal-image-button img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.photo-zoom-hint{
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  padding:6px 10px;
+  border-radius:20px;
+  color:#fff;
+  background:rgba(0,0,0,.62);
+  font-size:12px;
+}
+.photo-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
+  background:rgba(0,0,0,.96);
+}
+.photo-lightbox-back{
+  align-self:flex-start;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:42px;
+  padding:8px 14px;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:24px;
+  color:#fff;
+  background:rgba(255,255,255,.12);
+  font-size:15px;
+  cursor:pointer;
+}
+.photo-lightbox>img{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:calc(100% - 92px);
+  object-fit:contain;
+  margin:auto;
+}
+.photo-lightbox>p{
+  max-width:100%;
+  margin:0;
+  color:#fff;
+  text-align:center;
+}
+@media(max-width:640px){
+  .photo-journal-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .photo-journal-card{max-width:none;width:100%}
+  .photo-journal-image-button{width:100%;height:clamp(230px,68vw,390px)}
+  .photo-lightbox{gap:10px;padding-left:10px;padding-right:10px}
+  .photo-lightbox>img{max-width:100%;max-height:calc(100% - 86px)}
+}
