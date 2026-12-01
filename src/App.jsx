@@ -1663,7 +1663,7 @@ function Dashboard({ user, onSignOut }) {
       <main className="main-area">
         <header className="topbar">
           <button className="menu-toggle" onClick={() => { setNotificationsOpen(false); setMobileMenu(true); }} aria-label="Abrir menu"><Menu/></button>
-          <img className="topbar-brand-logo" src={`${import.meta.env.BASE_URL}aquaprofish-logo-original.png`} alt="AquaProFish" />
+          <div className="topbar-branding"><img className="topbar-brand-logo" src={`${import.meta.env.BASE_URL}aquaprofish-logo-original.png`} alt="Logomarca oficial AquaProFish" /><div className="topbar-brand-copy"><strong>AquaPro<span>Fish</span></strong><small>GESTÃO • CRIAÇÃO • COMUNIDADE</small></div></div>
           <div className="breadcrumb">AquaProFish <ChevronRight size={14}/> <strong>{section}</strong></div>
           <div className="top-actions"><span className="user-email">{user?.email}</span><button className="auth-logout" onClick={onSignOut}>Sair</button><span className="status-pill"><i/> Conta conectada</span><div style={{ position: 'relative' }}>
               <button type="button" className="icon-button" aria-label="Abrir central de lembretes" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)} style={{ position: 'relative' }}>
