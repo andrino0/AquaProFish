@@ -720,3 +720,41 @@
     height:clamp(250px,72vw,420px) !important;
   }
 }
+
+
+/* Fotos dentro do aquário: mesmo padrão de largura e proporção da Comunidade */
+.tank-detail-photo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 14px;
+}
+.tank-detail-photo-grid figure {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.tank-detail-photo-button {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #06131e;
+  cursor: zoom-in;
+}
+.tank-detail-photo-button img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+  background: #06131e;
+}
+.tank-detail-photo-grid figure figcaption {
+  padding: 8px 10px 10px;
+}
