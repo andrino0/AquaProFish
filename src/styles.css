@@ -758,3 +758,27 @@
 .tank-detail-photo-grid figure figcaption {
   padding: 8px 10px 10px;
 }
+
+
+/* Fotos da Comunidade: toque para abrir a imagem em tamanho de tela */
+.post-image-button {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+  text-align: inherit;
+}
+.post-image-button .post-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+}
