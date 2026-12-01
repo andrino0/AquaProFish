@@ -2241,7 +2241,18 @@ function WaterTrend({ tests, field, label, unit }) {
 function App() {
   const [session, setSession] = useState(null);
 
-  // Registra uma instalação anônima e a versão aberta, sem coletar dados pessoais.
+  // Registra a versão no perfil da conta quando o app Android é aberto.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !session?.user?.id) return;
+    supabase.from('profiles').upsert({
+      id: session.user.id,
+      app_version: APP_VERSION,
+      app_version_updated_at: new Date().toISOString()
+    }, { onConflict: 'id' }).then(({ error }) => {
+      if (error) console.warn('AquaProFish: não foi possível atualizar a versão do perfil:', error);
+    });
+  }, [session?.user?.id]);
+
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     try {
