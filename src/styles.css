@@ -869,3 +869,15 @@
 .topbar-brand-logo{display:block;width:112px;height:48px;object-fit:contain;object-position:left center;flex:0 0 auto;margin-right:10px}
 @media(max-width:760px){.topbar-brand-logo{width:92px;height:42px;margin-left:5px;margin-right:4px}.breadcrumb{font-size:9px;gap:5px}}
 @media(max-width:390px){.topbar-brand-logo{width:78px;height:38px}.breadcrumb{font-size:8px}}
+
+/* Cabeçalho com identidade visual alinhada ao menu lateral */
+.topbar{min-height:82px;height:auto;gap:16px}
+.topbar-branding{display:flex;align-items:center;gap:10px;min-width:0;flex:0 0 auto}
+.topbar-brand-logo{width:54px;height:54px;object-fit:contain;object-position:center;flex:0 0 54px;margin:0}
+.topbar-brand-copy{display:grid;gap:3px;min-width:0}
+.topbar-brand-copy strong{font:800 19px Outfit,sans-serif;letter-spacing:-.5px;color:#fff;line-height:1.05;white-space:nowrap}
+.topbar-brand-copy strong span{color:#40c9e4}
+.topbar-brand-copy small{font-size:7px;letter-spacing:.75px;color:#84a5ba;white-space:nowrap}
+@media(max-width:1050px){.topbar{gap:10px}.topbar-brand-logo{width:48px;height:48px;flex-basis:48px}.topbar-brand-copy strong{font-size:17px}.topbar-brand-copy small{font-size:6px;letter-spacing:.45px}.top-actions{gap:8px}}
+@media(max-width:760px){.topbar{height:72px;min-height:72px;padding:0 10px;gap:7px}.topbar-branding{gap:7px}.topbar-brand-logo{width:43px;height:43px;flex-basis:43px}.topbar-brand-copy strong{font-size:16px}.topbar-brand-copy small{font-size:6px;letter-spacing:.35px}.breadcrumb{display:none}.top-actions{margin-left:auto;gap:5px}.top-actions .user-email,.top-actions .status-pill{display:none}.auth-logout{font-size:10px;padding:6px 7px}}
+@media(max-width:390px){.topbar{padding:0 7px;gap:4px}.topbar-branding{gap:5px}.topbar-brand-logo{width:38px;height:38px;flex-basis:38px}.topbar-brand-copy strong{font-size:14px}.topbar-brand-copy small{font-size:5px;letter-spacing:.15px}.top-actions{gap:3px}}
