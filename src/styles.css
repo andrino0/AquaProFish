@@ -811,3 +811,46 @@
 .post-image-button{display:block !important}
 .tank-detail-photo-button{display:block !important}
 .photo-journal-card .photo-journal-image-button{display:block !important}
+
+
+/* GARANTIA: O mesmo padrão visual deve prevalecer também no WebView Android (APK). */
+.user-uploaded-photo-preview,
+.post-image-button .post-image,
+.tank-detail-photo-button .user-uploaded-photo-preview,
+.photo-journal-card .photo-journal-image-button .user-uploaded-photo-preview{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  max-height:none !important;
+  aspect-ratio:auto !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+}
+.post-image-button,
+.tank-detail-photo-button,
+.photo-journal-card .photo-journal-image-button{
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  max-width:none !important;
+  height:clamp(230px,55vw,430px) !important;
+  min-height:230px !important;
+  max-height:430px !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#06131e !important;
+}
+.photo-journal-card{
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+}
+.photo-lightbox>img{
+  width:auto !important;
+  height:auto !important;
+  max-width:96vw !important;
+  max-height:84vh !important;
+  object-fit:contain !important;
+}
