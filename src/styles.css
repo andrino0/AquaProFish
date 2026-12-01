@@ -782,3 +782,32 @@
   margin: 0;
   object-fit: contain;
 }
+
+
+/* PADRÃO ÚNICO PARA TODAS AS FOTOS ENVIADAS PELOS USUÁRIOS
+   Mesma largura e altura na Comunidade, Diário geral e dentro dos aquários.
+   A imagem inteira fica visível; o toque abre a foto original ampliada. */
+.user-uploaded-photo-preview{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:none !important;
+  aspect-ratio:16 / 10;
+  object-fit:contain !important;
+  object-position:center !important;
+  margin:0 !important;
+  background:#06131e !important;
+}
+.post-image-button,
+.tank-detail-photo-button,
+.photo-journal-card .photo-journal-image-button{
+  width:100% !important;
+  max-width:none !important;
+  height:clamp(230px,55vw,430px) !important;
+  box-sizing:border-box !important;
+  overflow:hidden !important;
+}
+.post-image-button{display:block !important}
+.tank-detail-photo-button{display:block !important}
+.photo-journal-card .photo-journal-image-button{display:block !important}
