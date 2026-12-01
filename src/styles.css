@@ -862,3 +862,5 @@
 .tank-journal-upload .primary-button{justify-self:start}
 .tank-journal-upload .primary-button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:640px){.tank-journal-upload .form-two{grid-template-columns:1fr}.tank-journal-upload .primary-button{width:100%;justify-content:center}}
+
+/* Diário do aquário: versão com envio direto dentro do aquário. */
