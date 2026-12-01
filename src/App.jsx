@@ -2255,29 +2255,6 @@ function App() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    try {
-      let installationId = localStorage.getItem('aquaprofish_installation_id');
-      if (!installationId) {
-        installationId = globalThis.crypto?.randomUUID?.()
-          || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
-            const random = Math.random() * 16 | 0;
-            return (char === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
-          });
-        localStorage.setItem('aquaprofish_installation_id', installationId);
-      }
-      supabase.from('app_install_events').insert({
-        installation_id: installationId,
-        app_version: APP_VERSION,
-        platform: Capacitor.getPlatform()
-      }).then(({ error }) => {
-        if (error) console.warn('AquaProFish: não foi possível registrar a versão instalada:', error);
-      });
-    } catch (error) {
-      console.warn('AquaProFish: não foi possível identificar esta instalação:', error);
-    }
-  }, []);
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
     CapacitorUpdater.notifyAppReady().catch(error => {
       console.warn('AquaProFish: Capgo não conseguiu confirmar a inicialização:', error);
     });
