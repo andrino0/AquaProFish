@@ -854,3 +854,11 @@
   max-height:84vh !important;
   object-fit:contain !important;
 }
+
+
+/* Upload direto do diário dentro do aquário */
+.tank-journal-upload{display:grid;gap:10px;padding:14px;margin:0 0 18px;border:1px dashed #28536b;border-radius:11px;background:#0a2030}
+.tank-journal-upload .field{margin-bottom:2px}
+.tank-journal-upload .primary-button{justify-self:start}
+.tank-journal-upload .primary-button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:640px){.tank-journal-upload .form-two{grid-template-columns:1fr}.tank-journal-upload .primary-button{width:100%;justify-content:center}}
