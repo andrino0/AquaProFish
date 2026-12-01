@@ -229,52 +229,6 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           files: AquaProFish.apk
-      - name: Notify older subscribed app installations through OneSignal
-        if: github.ref == 'refs/heads/main'
-        env:
-          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-          ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
-        run: |
-          set -euo pipefail
-          VERSION="$(sed -n 's/^Versão: //p' release-notes.md | head -n 1)"
-          if [ -z "$VERSION" ]; then
-            echo "::warning::Não foi possível identificar a versão publicada; notificação ignorada."
-            exit 0
-          fi
-          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
-            echo "::warning::Segredo ONESIGNAL_REST_API_KEY ausente; APK publicado, mas push não enviado."
-            exit 0
-          fi
-          jq -n \
-          --arg app_id "$ONESIGNAL_APP_ID" \
-          --arg version "$VERSION" \
-          '{
-            app_id: $app_id,
-            target_channel: "push",
-            filters: [{ field: "tag", key: "app_version", relation: "!=", value: $version }],
-            headings: {pt: "AquaProFish: atualização disponível", en: "AquaProFish: update available"},
-            contents: {
-              pt: ("A versão " + $version + " do AquaProFish já está disponível! Toque para baixar a atualização."),
-              en: ("AquaProFish version " + $version + " is now available. Tap to download the update.")
-            },
-            url: "https://is.gd/baixaraquapro"
-          }' > onesignal-payload.json
-          if ! RESPONSE="$(curl --silent --show-error \
-            --request POST \
-            --url "https://api.onesignal.com/notifications?c=push" \
-            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
-            --header "Content-Type: application/json" \
-            --data-binary @onesignal-payload.json)"; then
-            echo "::warning::APK publicado, mas houve falha de conexão com OneSignal."
-            exit 0
-          fi
-          echo "$RESPONSE" | jq . || true
-          if echo "$RESPONSE" | jq -e '(.id // "") != "" and ((.errors // []) | length == 0)' >/dev/null 2>&1; then
-            echo "OneSignal aceitou o envio da versão $VERSION."
-          else
-            echo "::warning::APK publicado, mas OneSignal não confirmou destinatários. Verifique inscrições e tags app_version."
-          fi
-
       - name: Publish separate AquaProFish 2.0.0 test APK
         if: github.ref == 'refs/heads/desenvolvimento/2.0.0'
         uses: softprops/action-gh-release@v2
