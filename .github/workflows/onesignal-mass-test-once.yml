@@ -35,7 +35,7 @@ jobs:
             --data '{
               "app_id": "1a72fe1c-2b6c-405a-b018-c0e9b1b9acba",
               "included_segments": ["All"],
-              "headings": {"pt": "AquaProFish - teste de notificações"},
+              "headings": {"pt": "AquaProFish - Novas notificações"},
               "contents": {"pt": "A conexão de notificações foi atualizada. Obrigado por fazer parte do AquaProFish!"},
               "url": "https://andrino0.github.io/AquaProFish/"
             }')
