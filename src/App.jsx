@@ -129,7 +129,7 @@ const speciesGuide = [
   ,
   {
     name: 'Carpa comum', latin: 'Cyprinus carpio',
-    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cyprinus%20carpio.jpg?width=900', photoCredit: 'Dezidor · Wikimedia Commons · licença indicada na página do arquivo',
     summary: 'Espécie de água doce importante na piscicultura, criada para produção de alimento e também em viveiros.',
     origin: 'Originária da Eurásia; introduzida e cultivada em diversas regiões do mundo.',
     size: 'Pode ultrapassar 60 cm e vários quilos em condições favoráveis.',
@@ -146,7 +146,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
-    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/CARPas%20KOI%20%28Cyprinus%20carpio%29.jpg?width=900', photoCredit: 'Ivelise Hey · Wikimedia Commons · CC BY-SA 4.0',
     summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
     origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
     size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
@@ -163,7 +163,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa capim', latin: 'Ctenopharyngodon idella',
-    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Grass%20carp%2001.jpg?width=900', photoCredit: 'USFWS · Wikimedia Commons · domínio público',
     summary: 'Carpa herbívora utilizada em sistemas de piscicultura e, sob manejo, no controle de vegetação aquática.',
     origin: 'Leste da Ásia; introduzida em diferentes países para aquicultura.',
     size: 'Pode atingir grande porte, frequentemente acima de 60 cm.',
@@ -180,7 +180,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia-do-nilo', latin: 'Oreochromis niloticus',
-    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tilapia%20oreochromis%20niloticus%20fish.jpg?width=900', photoCredit: 'Wikimedia Commons · Tilápia-do-Nilo',
     summary: 'Uma das espécies mais importantes da piscicultura de água doce, criada para produção de carne em caixas d’água adaptadas, tanques e viveiros.',
     origin: 'Originária da África; amplamente cultivada em sistemas aquícolas de diversas regiões, inclusive no Brasil.',
     size: 'Em cultivo, o tamanho de abate varia conforme linhagem, duração do ciclo, alimentação e manejo; pode alcançar grande porte.',
@@ -197,7 +197,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia vermelha', latin: 'Oreochromis spp. (linhagens híbridas)',
-    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oreochromis%20mossambicus.JPG?width=900', photoCredit: 'Greg Hume · Wikimedia Commons · CC BY-SA; referência visual de tilápia, não identifica linhagem vermelha específica',
     summary: 'Nome usado para diferentes linhagens e híbridos de coloração avermelhada, cultivados para produção de alimento e também em sistemas de criação especializados.',
     origin: 'Linhagens desenvolvidas por seleção e cruzamentos de tilápias; a composição genética varia conforme o fornecedor.',
     size: 'O porte de abate depende da linhagem, temperatura, alimentação, densidade e tempo de cultivo.',
@@ -211,6 +211,58 @@ const speciesGuide = [
     reproduction: 'A reprodução e a estabilidade das características variam entre linhagens; adquirir alevinos de fornecedor confiável e regularizado.',
     facts: '“Tilápia vermelha” não identifica uma única espécie ou linhagem universal; confirme origem, desempenho e características com o fornecedor.',
     care: 'Use as mesmas rotinas rigorosas de monitoramento de oxigênio, temperatura, pH, amônia e nitrito. Planeje aeração, densidade, alimentação, biossegurança e destino comercial antes de iniciar.'
+  }
+  ,
+  {
+    name: 'Bagre / Jundiá', latin: 'Rhamdia quelen',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bagre%20negro%20o%20jundi%C3%A1.jpg?width=900', photoCredit: 'Wikimedia Commons · Bagre negro o jundiá',
+    summary: 'Peixe de fundo de água doce nativo da América do Sul, conhecido no Sul do Brasil como jundiá e valorizado para consumo.',
+    origin: 'Bacias hidrográficas da América do Sul, incluindo a região Sul do Brasil e áreas do Uruguai.',
+    size: 'Pode atingir porte comercial; o tamanho depende da população, alimentação e sistema de criação.',
+    temperature: 'Tolera condições sazonais do Sul; crescimento e alimentação variam com a temperatura.',
+    ph: 'Manter água estável, com monitoramento de pH, alcalinidade e compostos nitrogenados.',
+    hardness: 'Adapta-se a diferentes durezas quando a água é estável e de boa qualidade.',
+    aquarium: 'Espécie de produção alimentar, não indicada para aquários pequenos. Criar em viveiros ou tanques dimensionados e bem oxigenados.',
+    food: 'Onívoro com tendência carnívora; utilizar ração aquícola adequada à fase de crescimento.',
+    behavior: 'Peixe de hábitos principalmente noturnos e associado ao fundo; pode consumir peixes menores se houver diferença de tamanho.',
+    compatibility: 'Em produção, avaliar tamanho, densidade, alimentação e oxigênio. Não misturar sem planejamento com peixes pequenos.',
+    reproduction: 'Reprodução sazonal; produção de alevinos depende de matrizes, manejo e técnicas apropriadas.',
+    facts: 'Uma das opções regionais interessantes para piscicultura de água doce no Sul.',
+    care: 'Monitorar oxigênio dissolvido, temperatura, amônia e nitrito. Evitar excesso de matéria orgânica e superlotação; verificar licenças locais.'
+  },
+  {
+    name: 'Cascudo', latin: 'Hypostomus spp.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Common%20pleco%28Hypostomus%20plecostomus%29%20%2864331%29.jpg?width=900', photoCredit: 'Motu purkait · Wikimedia Commons · CC BY-SA 3.0',
+    summary: 'Peixe de fundo com placas ósseas e boca adaptada à sucção. O nome cascudo abrange diversas espécies.',
+    origin: 'América do Sul; diferentes espécies ocorrem em rios e arroios da região.',
+    size: 'Varia muito conforme a espécie; algumas permanecem pequenas e outras atingem grande porte.',
+    temperature: 'Depende da espécie; respeitar a faixa natural da população escolhida.',
+    ph: 'Manter parâmetros estáveis e compatíveis com a espécie identificada.',
+    hardness: 'Varia conforme a espécie e a origem; evitar mudanças bruscas.',
+    aquarium: 'Não assumir que todo cascudo serve para aquário ou produção. Identificar a espécie e considerar seu tamanho adulto e necessidades.',
+    food: 'A dieta varia: algas, perifíton, vegetais, detritos e, em algumas espécies, outros alimentos. Nem todos comem apenas algas.',
+    behavior: 'Muitos são bentônicos e podem ser territoriais, especialmente em espaços reduzidos.',
+    compatibility: 'A compatibilidade depende da espécie, porte e território disponível.',
+    reproduction: 'Varia entre espécies; algumas utilizam cavidades e tocas para desova.',
+    facts: 'Cascudo é um nome popular amplo, não uma única espécie. A foto é ilustrativa de um representante do gênero Hypostomus.',
+    care: 'Antes de qualquer criação comercial, identificar a espécie e confirmar regras ambientais, origem legal dos reprodutores e viabilidade de mercado.'
+  },
+  {
+    name: 'Linguado', latin: 'Paralichthys orbignyanus',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Paralichthys%20orbignyanus.jpg?width=900', photoCredit: 'Wikimedia Commons · Paralichthys orbignyanus',
+    summary: 'Peixe achatado de fundo, de interesse comercial no estuário do Prata e na costa do Atlântico Sul.',
+    origin: 'Atlântico Sul ocidental, incluindo águas costeiras e estuarinas do Brasil, Uruguai e Argentina.',
+    size: 'O porte varia conforme idade, ambiente e espécie.',
+    temperature: 'Depende das condições costeiras e estuarinas; requer controle técnico em cultivo.',
+    ph: 'Parâmetros devem considerar água salobra ou marinha, não os padrões de açudes de água doce.',
+    hardness: 'Requer salinidade apropriada à espécie e à fase de vida.',
+    aquarium: 'Não é espécie indicada para açudes comuns de água doce. Seu cultivo exige sistema marinho ou salobro especializado.',
+    food: 'Carnívoro; alimentação formulada e manejo alimentar exigem conhecimento específico.',
+    behavior: 'Peixe bentônico, permanece junto ao fundo e apresenta corpo adaptado à vida sobre o substrato.',
+    compatibility: 'Não misturar em sistemas de água doce. Exige avaliação de salinidade, tamanho e comportamento.',
+    reproduction: 'Reprodução e larvicultura exigem instalações e técnicas especializadas.',
+    facts: 'Incluído por sua importância regional, mas não deve ser apresentado como peixe típico de cultivo em açudes de água doce.',
+    care: 'Antes de investir, consultar instituições aquícolas e legislação local; não povoar açudes de água doce com esta espécie.'
   }
 ];
 
@@ -243,6 +295,9 @@ function readStore(key, fallback) {
 const compatibilityCatalog = [
   { name: 'Tilápia-do-nilo', group: 'piscicultura', note: 'Peixe de produção alimentar; criar em sistema aquícola dimensionado, não em aquário comunitário.' },
   { name: 'Tilápia vermelha', group: 'piscicultura', note: 'Linhagens/híbridos de produção; confirmar origem e requisitos com fornecedor.' },
+  { name: 'Bagre / Jundiá', group: 'piscicultura', note: 'Peixe de fundo de água doce; criação alimentar em sistema dimensionado.' },
+  { name: 'Cascudo', group: 'piscicultura', note: 'Identificar a espécie antes de considerar cultivo ou comercialização.' },
+  { name: 'Linguado', group: 'piscicultura', note: 'Peixe marinho/salobro; não indicado para açudes comuns de água doce.' },
   { name: 'Carpa comum', group: 'piscicultura', note: 'Grande porte; indicada para viveiros e sistemas de produção, não para aquários pequenos.' },
   { name: 'Carpa koi', group: 'ornamental-grande', note: 'Variedade ornamental de grande porte; exige lago amplo e filtragem robusta.' },
   { name: 'Carpa capim', group: 'piscicultura', note: 'Herbívora e de grande porte; exige viveiro e manejo ambiental responsável.' },
