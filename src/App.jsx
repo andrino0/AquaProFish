@@ -146,7 +146,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/CARPas%20KOI%20%28Cyprinus%20carpio%29.jpg?width=900', photoCredit: 'Ivelise Hey · Wikimedia Commons · CC BY-SA 4.0',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Koi_%281%29.jpg/960px-Koi_%281%29.jpg', photoCredit: 'Neutrality · Wikimedia Commons · domínio público',
     summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
     origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
     size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
