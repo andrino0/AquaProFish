@@ -881,3 +881,30 @@
 @media(max-width:1050px){.topbar{gap:10px}.topbar-brand-logo{width:48px;height:48px;flex-basis:48px}.topbar-brand-copy strong{font-size:17px}.topbar-brand-copy small{font-size:6px;letter-spacing:.45px}.top-actions{gap:8px}}
 @media(max-width:760px){.topbar{height:72px;min-height:72px;padding:0 10px;gap:7px}.topbar-branding{gap:7px}.topbar-brand-logo{width:43px;height:43px;flex-basis:43px}.topbar-brand-copy strong{font-size:16px}.topbar-brand-copy small{font-size:6px;letter-spacing:.35px}.breadcrumb{display:none}.top-actions{margin-left:auto;gap:5px}.top-actions .user-email,.top-actions .status-pill{display:none}.auth-logout{font-size:10px;padding:6px 7px}}
 @media(max-width:390px){.topbar{padding:0 7px;gap:4px}.topbar-branding{gap:5px}.topbar-brand-logo{width:38px;height:38px;flex-basis:38px}.topbar-brand-copy strong{font-size:14px}.topbar-brand-copy small{font-size:5px;letter-spacing:.15px}.top-actions{gap:3px}}
+
+
+/* Acessibilidade e resposta visual padronizada dos botões do AquaProFish. */
+.primary-button,
+.banner-button,
+.icon-button,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+.primary-button:focus-visible,
+.banner-button:focus-visible,
+.icon-button:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #62d7e6;
+  outline-offset: 3px;
+}
+.primary-button:active,
+.banner-button:active,
+button:not(:disabled):active {
+  filter: brightness(.92);
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
