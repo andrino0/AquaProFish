@@ -668,21 +668,6 @@ function Dashboard({ user, onSignOut }) {
     };
   }, [user?.id]);
 
-  // Associa a inscrição push à conta e agenda lembretes locais no Android.
-  useEffect(() => {
-    if (!user?.id || !Capacitor.isNativePlatform()) return;
-    let active = true;
-    (async () => {
-      try {
-        await OneSignal.login(user.id);
-        await OneSignal.User.pushSubscription.optIn();
-      } catch (error) {
-        console.warn('AquaProFish: não foi possível associar o dispositivo à conta no OneSignal:', error);
-      }
-    })();
-    return () => { active = false; };
-  }, [user?.id]);
-
   useEffect(() => {
     try { localStorage.setItem('aquaprofishTaskRemindersEnabled', JSON.stringify(taskRemindersEnabled)); } catch {}
   }, [taskRemindersEnabled]);
@@ -2307,21 +2292,25 @@ function App() {
         await oneSignalInitPromise.current;
         if (!active) return;
 
+        // A versão identifica a instalação mesmo quando o aquarista está desconectado.
+        // Sem essa etiqueta, instalações antigas podem ficar fora dos avisos de atualização.
+        await OneSignal.User.addTag('app_version', APP_VERSION);
+        if (!active) return;
+
         if (session?.user?.id) {
           await OneSignal.login(session.user.id);
-          if (!active) return;
-          // Marca a versão instalada para permitir avisos de atualização direcionados.
-          await OneSignal.User.addTag('app_version', APP_VERSION);
-          if (!active) return;
-          let hasPermission = await OneSignal.Notifications.hasPermission();
-          if (!hasPermission) {
-            hasPermission = await OneSignal.Notifications.requestPermission(true);
-          }
-          if (hasPermission) {
-            await OneSignal.User.pushSubscription.optIn();
-          }
         } else {
           await OneSignal.logout();
+        }
+        if (!active) return;
+
+        // A inscrição push é por dispositivo e não depende de login no AquaProFish.
+        let hasPermission = await OneSignal.Notifications.hasPermission();
+        if (!hasPermission) {
+          hasPermission = await OneSignal.Notifications.requestPermission(true);
+        }
+        if (hasPermission) {
+          await OneSignal.User.pushSubscription.optIn();
         }
       } catch (error) {
         console.warn('AquaProFish: não foi possível configurar notificações push:', error);
