@@ -8,6 +8,7 @@ import App from './App.jsx';
 import './styles.css';
 
 const ONESIGNAL_APP_ID = '1a72fe1c-2b6c-405a-b018-c0e9b1b9acba';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.0';
 
 // Confirma que o app nativo iniciou corretamente para permitir rollback seguro do Capgo.
 if (Capacitor.isNativePlatform()) {
@@ -40,7 +41,8 @@ async function startAquaProFish() {
   if (Capacitor.isNativePlatform()) {
     try {
       await OneSignal.initialize(ONESIGNAL_APP_ID);
-      console.info('AquaProFish: OneSignal inicializado.');
+      await OneSignal.User.addTag('app_version', APP_VERSION);
+      console.info('AquaProFish: OneSignal inicializado; versão registrada:', APP_VERSION);
 
       // A interface já pode ser montada; a permissão é solicitada em seguida.
       createRoot(document.getElementById('root')).render(
