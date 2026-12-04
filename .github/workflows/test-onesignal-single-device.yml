@@ -1,0 +1,69 @@
+name: Testar chave OneSignal (um dispositivo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      subscription_id:
+        description: "OneSignal Subscription ID do seu próprio celular"
+        required: true
+        type: string
+      confirm_test:
+        description: "Digite TESTAR para enviar somente ao dispositivo informado"
+        required: true
+        default: "NAO"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test-one-device:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar destino e segredo
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          SUBSCRIPTION_ID: ${{ inputs.subscription_id }}
+          CONFIRM_TEST: ${{ inputs.confirm_test }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM_TEST" != "TESTAR" ]; then
+            echo "Teste não autorizado. Nenhuma notificação enviada."
+            exit 1
+          fi
+          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
+            echo "::error::ONESIGNAL_REST_API_KEY ausente."
+            exit 1
+          fi
+          if ! [[ "$SUBSCRIPTION_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "::error::Subscription ID inválido."
+            exit 1
+          fi
+
+      - name: Enviar teste somente ao dispositivo informado
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: 1a72fe1c-2b6c-405a-b018-c0e9b1b9acba
+          SUBSCRIPTION_ID: ${{ inputs.subscription_id }}
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg subscription_id "$SUBSCRIPTION_ID" \
+            '{
+              app_id: $app_id,
+              target_channel: "push",
+              include_subscription_ids: [$subscription_id],
+              headings: { "pt-BR": "AquaProFish - teste de conexão" },
+              contents: { "pt-BR": "Teste individual: a chave REST API do AquaProFish está funcionando." },
+              url: "https://andrino0.github.io/AquaProFish/"
+            }' > payload.json
+
+          RESPONSE="$(curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "https://api.onesignal.com/notifications?c=push" \
+            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data-binary @payload.json)"
+          echo "$RESPONSE" | jq '{id, recipients, errors}'
+          echo "$RESPONSE" | jq -e '(.id // "") != "" and ((.errors // []) | length == 0)' >/dev/null
