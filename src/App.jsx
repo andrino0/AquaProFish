@@ -212,6 +212,41 @@ const speciesGuide = [
     facts: 'É diferente da carpa prateada: a cabeça-grande utiliza principalmente zooplâncton, enquanto a prateada filtra mais fitoplâncton.',
     care: 'Monitore plâncton, oxigênio, biomassa e risco de escape. Consulte regras ambientais antes de introduzir ou transportar a espécie.'
   }
+  ,
+  {
+    name: 'Tilápia-do-nilo', latin: 'Oreochromis niloticus',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Uma das espécies mais importantes da piscicultura de água doce, criada para produção de carne em caixas d’água adaptadas, tanques e viveiros.',
+    origin: 'Originária da África; amplamente cultivada em sistemas aquícolas de diversas regiões, inclusive no Brasil.',
+    size: 'Em cultivo, o tamanho de abate varia conforme linhagem, duração do ciclo, alimentação e manejo; pode alcançar grande porte.',
+    temperature: 'Espécie tropical; desempenho cai em água fria. A faixa adequada depende da fase de criação e do sistema.',
+    ph: 'Manter pH estável, geralmente próximo da neutralidade a levemente alcalino; acompanhar alcalinidade.',
+    hardness: 'Adapta-se a diferentes níveis de dureza, desde que a água permaneça estável e adequada à produção.',
+    aquarium: 'Não é peixe para aquário ornamental comum. Pode ser criada em caixas d’água próprias para aquicultura, tanques-rede autorizados ou viveiros escavados, com dimensionamento, filtragem, renovação e aeração adequados.',
+    food: 'Onívora; utilizar ração comercial completa para tilápias, com granulometria e teor de proteína adequados à fase de crescimento. Não substituir a ração por sobras domésticas.',
+    behavior: 'Resistente e adaptável, mas pode apresentar territorialidade e competição, especialmente em altas densidades.',
+    compatibility: 'Em produção, o policultivo exige planejamento técnico de espécies, tamanhos, densidades e alimentação. Não misturar automaticamente com peixes ornamentais ou espécies predadoras.',
+    reproduction: 'Pode reproduzir-se em viveiros; reprodução precoce pode causar superpopulação e desuniformidade. Sistemas comerciais frequentemente usam lotes monossexo obtidos de fornecedores regularizados.',
+    facts: 'É valorizada pela carne de sabor suave, bom rendimento e versatilidade culinária. O resultado econômico depende de custo da ração, sobrevivência, conversão alimentar e mercado local.',
+    care: 'Acompanhe oxigênio dissolvido, temperatura, pH, amônia, nitrito, biomassa e consumo de ração. Evite superlotação; planeje aeração de emergência, biossegurança, abate higiênico e cadeia de frio. Consulte licenças e regras ambientais locais antes de implantar ou povoar o sistema.'
+  },
+  {
+    name: 'Tilápia vermelha', latin: 'Oreochromis spp. (linhagens híbridas)',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Nome usado para diferentes linhagens e híbridos de coloração avermelhada, cultivados para produção de alimento e também em sistemas de criação especializados.',
+    origin: 'Linhagens desenvolvidas por seleção e cruzamentos de tilápias; a composição genética varia conforme o fornecedor.',
+    size: 'O porte de abate depende da linhagem, temperatura, alimentação, densidade e tempo de cultivo.',
+    temperature: 'Tropical; manter temperatura apropriada à linhagem e evitar exposição prolongada ao frio.',
+    ph: 'Manter pH estável, em geral próximo da neutralidade a levemente alcalino.',
+    hardness: 'A estabilidade da água é mais importante que ajustes bruscos; acompanhar alcalinidade e dureza.',
+    aquarium: 'Indicada para produção em viveiros e sistemas de aquicultura dimensionados, não para aquários ornamentais domésticos.',
+    food: 'Ração completa específica para tilápias, ajustada à fase de desenvolvimento e à qualidade da água.',
+    behavior: 'Pode apresentar territorialidade e disputa por alimento; densidade e uniformidade dos lotes influenciam o manejo.',
+    compatibility: 'Escolher lotes e espécies com orientação técnica. Não presumir compatibilidade com tilápias de tamanhos diferentes ou peixes ornamentais.',
+    reproduction: 'A reprodução e a estabilidade das características variam entre linhagens; adquirir alevinos de fornecedor confiável e regularizado.',
+    facts: '“Tilápia vermelha” não identifica uma única espécie ou linhagem universal; confirme origem, desempenho e características com o fornecedor.',
+    care: 'Use as mesmas rotinas rigorosas de monitoramento de oxigênio, temperatura, pH, amônia e nitrito. Planeje aeração, densidade, alimentação, biossegurança e destino comercial antes de iniciar.'
+  }
 ];
 
 function nextRecurringDate(value, recurrence) {
@@ -241,6 +276,13 @@ function readStore(key, fallback) {
 
 
 const compatibilityCatalog = [
+  { name: 'Tilápia-do-nilo', group: 'piscicultura', note: 'Peixe de produção alimentar; criar em sistema aquícola dimensionado, não em aquário comunitário.' },
+  { name: 'Tilápia vermelha', group: 'piscicultura', note: 'Linhagens/híbridos de produção; confirmar origem e requisitos com fornecedor.' },
+  { name: 'Carpa comum', group: 'piscicultura', note: 'Grande porte; indicada para viveiros e sistemas de produção, não para aquários pequenos.' },
+  { name: 'Carpa koi', group: 'ornamental-grande', note: 'Variedade ornamental de grande porte; exige lago amplo e filtragem robusta.' },
+  { name: 'Carpa capim', group: 'piscicultura', note: 'Herbívora e de grande porte; exige viveiro e manejo ambiental responsável.' },
+  { name: 'Carpa prateada', group: 'piscicultura', note: 'Filtradora de fitoplâncton; indicada para sistemas de produção planejados.' },
+  { name: 'Carpa cabeça-grande', group: 'piscicultura', note: 'Filtradora de zooplâncton; indicada para viveiros e policultivo técnico.' },
   { name: 'Guppy', group: 'viviparos', note: 'Pequeno e pacífico; pode sofrer com peixes que mordem nadadeiras.' },
   { name: 'Platy', group: 'viviparos', note: 'Pacífico e ativo; prefere água de moderadamente dura a dura.' },
   { name: 'Espada', group: 'viviparos', note: 'Ativo e pode crescer bastante; precisa de espaço para nadar.' },
