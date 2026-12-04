@@ -146,7 +146,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
-    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Koi_%281%29.jpg/960px-Koi_%281%29.jpg', photoCredit: 'Neutrality · Wikimedia Commons · domínio público',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Carpa%20Koi%20(Cyprinus%20carpio).jpg?width=900', photoCredit: 'Bramans · CC BY-SA 4.0 · Wikimedia Commons',
     summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
     origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
     size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
@@ -197,7 +197,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia vermelha', latin: 'Oreochromis spp. (linhagens híbridas)',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oreochromis%20mossambicus.JPG?width=900', photoCredit: 'Greg Hume · Wikimedia Commons · CC BY-SA; referência visual de tilápia, não identifica linhagem vermelha específica',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rednilejf22.JPG?width=900', photoCredit: 'Ramon FVelasquez · CC BY-SA 3.0 · Wikimedia Commons · Red Nile Tilapia',
     summary: 'Nome usado para diferentes linhagens e híbridos de coloração avermelhada, cultivados para produção de alimento e também em sistemas de criação especializados.',
     origin: 'Linhagens desenvolvidas por seleção e cruzamentos de tilápias; a composição genética varia conforme o fornecedor.',
     size: 'O porte de abate depende da linhagem, temperatura, alimentação, densidade e tempo de cultivo.',
