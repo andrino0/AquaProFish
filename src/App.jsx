@@ -125,6 +125,92 @@ const speciesGuide = [
     reproduction: 'Vivípara e pode reproduzir-se com frequência em aquários comunitários.',
     facts: 'Nem toda molinésia tem as mesmas exigências: variedades como a molinésia-sailfin podem crescer mais e demandar aquários maiores.',
     care: 'É especialmente importante manter água limpa, estável e com mineralização adequada. Não adicione sal automaticamente: avalie as necessidades dos habitantes.'
+  } 
+  ,
+  {
+    name: 'Carpa comum', latin: 'Cyprinus carpio',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Espécie de água doce importante na piscicultura, criada para produção de alimento e também em viveiros.',
+    origin: 'Originária da Eurásia; introduzida e cultivada em diversas regiões do mundo.',
+    size: 'Pode ultrapassar 60 cm e vários quilos em condições favoráveis.',
+    temperature: 'Prefere águas temperadas; tolera variações sazonais conforme aclimatação.',
+    ph: 'Em geral, água próxima da neutralidade; monitorar estabilidade e alcalinidade.',
+    hardness: 'Adapta-se a diferentes níveis de dureza, desde que a água seja estável.',
+    aquarium: 'Não é indicada para aquários domésticos comuns. Para criação, planeje viveiro ou sistema de grande porte, filtragem, oxigenação e densidade adequada.',
+    food: 'Onívora: consome ração extrusada apropriada, organismos bentônicos e matéria vegetal.',
+    behavior: 'Ativa, de fundo e coluna d’água; pode revolver o substrato e aumentar a turbidez.',
+    compatibility: 'Avalie tamanho, densidade, temperatura, oxigênio e competição alimentar. Não presuma compatibilidade com peixes ornamentais pequenos.',
+    reproduction: 'Desova em águas rasas com vegetação ou substrato adequado; reprodução controlada exige manejo específico.',
+    facts: 'É uma das principais espécies de carpa cultivadas no mundo e possui linhagens selecionadas para produção.',
+    care: 'Monitore oxigênio dissolvido, amônia, nitrito, temperatura e biomassa. Evite superlotação e introduza peixes em quarentena.'
+  },
+  {
+    name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
+    origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
+    size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
+    temperature: 'Tolera variações sazonais em lagos bem manejados; aclimatação gradual é essencial.',
+    ph: 'Estável e próximo da neutralidade a levemente alcalino.',
+    hardness: 'Moderada é geralmente adequada; estabilidade importa mais que ajustes bruscos.',
+    aquarium: 'Indicada para lago ou viveiro amplo, não para aquário doméstico comum. Dimensione pelo tamanho adulto, filtragem biológica e oxigenação.',
+    food: 'Ração específica para carpas koi, ajustada à temperatura e à fase de crescimento; complementos apenas apropriados.',
+    behavior: 'Sociável, curiosa e de grande porte; produz bastante resíduo e pode remexer o fundo.',
+    compatibility: 'Pode conviver com outras koi de porte semelhante em lago adequado. Misturas com espécies menores exigem avaliação de risco e condições da água.',
+    reproduction: 'Desova sazonal em condições apropriadas; alevinos exigem espaço, alimento e seleção.',
+    facts: 'As cores e padrões são resultado de seleção ornamental; koi e carpa comum pertencem à mesma espécie.',
+    care: 'Use filtragem dimensionada para alta carga orgânica, boa circulação e testes frequentes da água. Evite mudanças bruscas e superlotação.'
+  },
+  {
+    name: 'Carpa capim', latin: 'Ctenopharyngodon idella',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Carpa herbívora utilizada em sistemas de piscicultura e, sob manejo, no controle de vegetação aquática.',
+    origin: 'Leste da Ásia; introduzida em diferentes países para aquicultura.',
+    size: 'Pode atingir grande porte, frequentemente acima de 60 cm.',
+    temperature: 'Espécie de águas temperadas a quentes; crescimento depende da temperatura e alimentação.',
+    ph: 'Água estável, geralmente próxima da neutralidade.',
+    hardness: 'Tolera uma faixa de dureza; mantenha parâmetros estáveis e monitore a alcalinidade.',
+    aquarium: 'Não indicada para aquário doméstico. Requer viveiro ou sistema de produção dimensionado para seu porte e demanda de oxigênio.',
+    food: 'Principalmente herbívora: consome plantas aquáticas e vegetação adequada; em cultivo pode receber ração formulada.',
+    behavior: 'Grande nadadora, geralmente pacífica, mas seu porte exige espaço e manejo.',
+    compatibility: 'Avalie tamanho adulto, densidade, oxigênio e disponibilidade de alimento. O uso para controle de plantas depende de autorização e avaliação ambiental local.',
+    reproduction: 'A reprodução natural depende de condições específicas de rios; em cultivo costuma exigir técnicas de reprodução induzida.',
+    facts: 'Também é conhecida como grass carp e não deve ser confundida com a carpa comum ou koi.',
+    care: 'Não introduza em ambientes naturais. Verifique regras ambientais locais e monitore a vegetação para evitar impactos ecológicos.'
+  },
+  {
+    name: 'Carpa prateada', latin: 'Hypophthalmichthys molitrix',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Espécie filtradora de plâncton, utilizada em alguns sistemas de policultivo.',
+    origin: 'Originária de grandes rios do leste da Ásia.',
+    size: 'Pode ultrapassar 80 cm e alcançar grande peso.',
+    temperature: 'Águas temperadas a quentes; crescimento e alimentação variam com a estação.',
+    ph: 'Prefere água estável, em geral próxima da neutralidade.',
+    hardness: 'Tolera variações moderadas; evite correções bruscas.',
+    aquarium: 'Espécie de produção em viveiros ou sistemas de grande porte; não é adequada para aquários domésticos.',
+    food: 'Filtra principalmente fitoplâncton e partículas suspensas; manejo alimentar depende do sistema de cultivo.',
+    behavior: 'Nadadora ativa, de cardume e grande porte.',
+    compatibility: 'Pode integrar policultivos planejados com espécies de exigências compatíveis; densidade e oxigênio devem ser monitorados.',
+    reproduction: 'A reprodução em cativeiro geralmente depende de técnicas especializadas de indução.',
+    facts: 'Possui aparato branquial especializado para filtrar partículas alimentares da água.',
+    care: 'Acompanhe transparência, plâncton, oxigênio dissolvido e qualidade da água. Avalie o risco de escape e as normas ambientais.'
+  },
+  {
+    name: 'Carpa cabeça-grande', latin: 'Hypophthalmichthys nobilis',
+    image: '', photoCredit: 'Imagem ilustrativa não definida',
+    summary: 'Carpa filtradora de zooplâncton, utilizada em determinados sistemas de policultivo.',
+    origin: 'Originária de rios e lagos do leste da Ásia.',
+    size: 'Pode alcançar mais de 80 cm e grande peso.',
+    temperature: 'Águas temperadas a quentes, com desempenho dependente das condições sazonais.',
+    ph: 'Água estável, geralmente próxima da neutralidade.',
+    hardness: 'Adapta-se a diferentes níveis moderados de dureza; priorize estabilidade.',
+    aquarium: 'Indicada para viveiros e sistemas de produção de grande porte, nunca para aquário doméstico comum.',
+    food: 'Filtra principalmente zooplâncton e partículas orgânicas suspensas.',
+    behavior: 'Grande porte e natação ativa; exige espaço e boa oxigenação.',
+    compatibility: 'Pode ser usada em policultivo planejado, considerando nicho alimentar, densidade e exigência de oxigênio.',
+    reproduction: 'A reprodução em cativeiro costuma exigir manejo técnico e indução hormonal.',
+    facts: 'É diferente da carpa prateada: a cabeça-grande utiliza principalmente zooplâncton, enquanto a prateada filtra mais fitoplâncton.',
+    care: 'Monitore plâncton, oxigênio, biomassa e risco de escape. Consulte regras ambientais antes de introduzir ou transportar a espécie.'
   }
 ];
 
@@ -2094,7 +2180,7 @@ function Dashboard({ user, onSignOut }) {
 
           {section === 'Compatibilidade e desejos' && <CompatibilityWishlist userId={user.id} tanks={tanks} fishList={fishList}/>}
 
-          {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">5 espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => openSpeciesDetail(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
+          {section === 'Guia de espécies' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Conheça as espécies</h3><p>Toque em um peixe para abrir sua ficha completa</p></div><span className="tag info">{speciesGuide.length} espécies</span></div><div className="species-grid">{speciesGuide.map(species => <button type="button" className="species-card species-card-button" key={species.name} onClick={() => openSpeciesDetail(species)}><img className="species-thumb" src={species.image} alt={species.name} loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.style.display = 'grid'; }}/><div className="species-illustration species-fallback"><Fish size={32}/></div><div className="species-card-copy"><h3>{species.name}</h3><i>{species.latin}</i><p>{species.summary}</p><span className="species-open">Ver ficha completa <ChevronRight size={14}/></span></div></button>)}</div></section>}
         </div>
         <section className="guia-morales-card">
               <div className="guia-morales-copy">
