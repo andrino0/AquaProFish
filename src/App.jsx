@@ -267,7 +267,7 @@ const speciesGuide = [
   ,
   {
     name: 'Peixe-rei', latin: 'Odontesthes bonariensis',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pejerrey_Odontesthes_Bonariensis.jpg?width=900', photoCredit: 'Uli7 · CC0 1.0 · Wikimedia Commons',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Odontesthes%20bonariensis.JPG?width=900', photoCredit: 'CHUCAO · CC BY-SA 3.0 · Wikimedia Commons',
     summary: 'Peixe nativo de água doce e salobra, conhecido na região Sul e importante na pesca de lagoas e ambientes associados.',
     origin: 'Bacia do Prata e sistemas lagunares do Sul do Brasil e Uruguai.',
     size: 'Porte variável; pode alcançar tamanho de interesse para pesca e consumo.',
