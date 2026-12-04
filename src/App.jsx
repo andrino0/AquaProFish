@@ -1156,12 +1156,12 @@ function Dashboard({ user, onSignOut }) {
     { label: 'Rotina', icon: CalendarDays },
     { label: 'Qualidade da água', icon: Droplets },
     { label: 'Saúde dos peixes', icon: Stethoscope },
+    { label: 'Guia de espécies', icon: BookOpen },
     { label: 'Equipamentos e gastos', icon: Wrench },
     { label: 'Diário de fotos', icon: Camera },
     { label: 'Reprodução e alevinos', icon: Egg },
     { label: 'Calculadoras', icon: Calculator },
     { label: 'Comunidade', icon: MessageCircle },
-    { label: 'Guia de espécies', icon: BookOpen },
     { label: 'Compatibilidade e desejos', icon: HeartPulse },
     { label: 'Apoie o AquaProFish', icon: Heart },
     { label: 'Configurações', icon: Settings }
