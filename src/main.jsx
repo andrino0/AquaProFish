@@ -2,12 +2,9 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
-import OneSignal from '@onesignal/capacitor-plugin';
 import { StatusBar } from '@capacitor/status-bar';
 import App from './App.jsx';
 import './styles.css';
-
-const ONESIGNAL_APP_ID = '1a72fe1c-2b6c-405a-b018-c0e9b1b9acba';
 
 // Confirma que o app nativo iniciou corretamente para permitir rollback seguro do Capgo.
 if (Capacitor.isNativePlatform()) {
@@ -34,45 +31,10 @@ if ('serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
   });
 }
 
-// Inicializa o OneSignal antes de montar o React para evitar corrida
-// entre o login do usuário e a inicialização do SDK.
-async function startAquaProFish() {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      await OneSignal.initialize(ONESIGNAL_APP_ID);
-      console.info('AquaProFish: OneSignal inicializado.');
-
-      // A interface já pode ser montada; a permissão é solicitada em seguida.
-      createRoot(document.getElementById('root')).render(
+// O OneSignal é inicializado em um único lugar, dentro do App,
+// onde também são registradas a versão e a inscrição do dispositivo.
+createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
 );
-
-      try {
-        const permissionGranted = await OneSignal.Notifications.requestPermission(true);
-        if (permissionGranted) {
-          await OneSignal.User.pushSubscription.optIn();
-          const subscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
-          console.info('AquaProFish: inscrição push:', subscriptionId ? 'registrada' : 'aguardando token');
-        } else {
-          console.info('AquaProFish: permissão de notificações não concedida.');
-        }
-      } catch (error) {
-        console.warn('AquaProFish: não foi possível ativar as notificações:', error);
-      }
-      return;
-    } catch (error) {
-      console.warn('AquaProFish: falha ao inicializar OneSignal:', error);
-    }
-  }
-
-  createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-
-}
-
-void startAquaProFish();
