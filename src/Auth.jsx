@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from './lib/supabase.js';
 
 const APP_URL = 'https://andrino0.github.io/AquaProFish/';
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.0.9';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.1';
 
 export default function Auth() {
   const [mode, setMode] = useState('login');
