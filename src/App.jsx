@@ -15,7 +15,7 @@ import {
   Sparkles, Thermometer, Waves, X, Copy, Stethoscope, Wrench, Wallet, Camera
 } from 'lucide-react';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.0';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.1';
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
 function isVersionNewer(latest, installed) {
   const parse = value => {
@@ -1124,6 +1124,16 @@ function Dashboard({ user, onSignOut }) {
 
   const totalFish = useMemo(() => fishList.reduce((sum, item) => sum + Number(item.count || 0), 0), [fishList]);
 
+  const speciesPopulation = useMemo(() => {
+    const totals = new Map();
+    fishList.forEach(item => {
+      const species = String(item.species || 'Espécie não informada').trim() || 'Espécie não informada';
+      totals.set(species, (totals.get(species) || 0) + Number(item.count || 0));
+    });
+    return Array.from(totals, ([species, count]) => ({ species, count }))
+      .sort((a, b) => a.species.localeCompare(b.species, 'pt-BR', { sensitivity: 'base' }));
+  }, [fishList]);
+
   // Indicadores orientativos baseados nos registros existentes.
   const aquariumDashboard = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1976,7 +1986,18 @@ function Dashboard({ user, onSignOut }) {
             </section>
           </section> : <section className="panel page-panel"><Empty title="Aquário não encontrado" text="Volte à lista e selecione um aquário cadastrado."/></section>)}
 
-          {section === 'Meus peixes' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Cadastro de peixes</h3><p>Pesquise e acompanhe seus animais</p></div><div className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar peixe..."/></div></div><div className="fish-table"><div className="table-head"><span>PEIXE / VARIEDADE</span><span>ESPÉCIE</span><span>AQUÁRIO</span><span>QUANTIDADE</span></div>{filteredFish.map(f => <div className="table-row" key={f.id}><div className="fish-name"><div className="fish-avatar"><Fish size={19}/></div><strong>{f.name}</strong></div><span>{f.species}</span><span>{f.tank}</span><div className="fish-count-actions"><strong>{f.count}</strong><button type="button" className="text-button" onClick={() => editFish(f)}><Pencil size={14}/> Editar</button><button type="button" className="danger-icon-button" onClick={() => deleteFish(f)} aria-label="Excluir peixe" title="Excluir peixe"><Trash2 size={14}/></button></div></div>)}{!filteredFish.length && <Empty title="Nenhum peixe encontrado" text="Tente outro termo de busca ou cadastre um peixe."/>}</div></section>}
+          {section === 'Meus peixes' && <section className="panel page-panel"><div className="panel-heading"><div><h3>Cadastro de peixes</h3><p>Pesquise e acompanhe seus animais</p></div><div className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar peixe..."/></div></div>
+            <section aria-label="Resumo da população de peixes" style={{ margin: '0 0 20px', padding: 16, borderRadius: 14, background: 'var(--surface-soft, rgba(20, 150, 170, .08))', border: '1px solid var(--border, rgba(120,160,180,.2))' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                <div><strong style={{ display: 'block', fontSize: 16 }}>Resumo de peixes por espécie</strong><small style={{ opacity: .72 }}>Soma automática de todos os seus aquários</small></div>
+                <div style={{ textAlign: 'right' }}><strong style={{ display: 'block', fontSize: 26, lineHeight: 1.1 }}>{totalFish}</strong><small style={{ opacity: .72 }}>peixes no total</small></div>
+              </div>
+              {speciesPopulation.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 9 }}>
+                {speciesPopulation.map(item => <div key={item.species} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 10, background: 'var(--card, rgba(0,0,0,.12))' }}><span style={{ fontSize: 13, fontWeight: 600 }}>{item.species}</span><strong style={{ fontSize: 16, whiteSpace: 'nowrap' }}>{item.count}</strong></div>)}
+              </div> : <p style={{ margin: 0, fontSize: 13, opacity: .75 }}>Cadastre peixes para ver a contagem por espécie.</p>}
+              <small style={{ display: 'block', marginTop: 12, opacity: .65 }}>{speciesPopulation.length} espécie(s) registrada(s) · atualizado automaticamente</small>
+            </section>
+            <div className="fish-table"><div className="table-head"><span>PEIXE / VARIEDADE</span><span>ESPÉCIE</span><span>AQUÁRIO</span><span>QUANTIDADE</span></div>{filteredFish.map(f => <div className="table-row" key={f.id}><div className="fish-name"><div className="fish-avatar"><Fish size={19}/></div><strong>{f.name}</strong></div><span>{f.species}</span><span>{f.tank}</span><div className="fish-count-actions"><strong>{f.count}</strong><button type="button" className="text-button" onClick={() => editFish(f)}><Pencil size={14}/> Editar</button><button type="button" className="danger-icon-button" onClick={() => deleteFish(f)} aria-label="Excluir peixe" title="Excluir peixe"><Trash2 size={14}/></button></div></div>)}{!filteredFish.length && <Empty title="Nenhum peixe encontrado" text="Tente outro termo de busca ou cadastre um peixe."/>}</div></section>}
 
           {section === 'Rotina' && <section className="routine-dashboard">
             <div className="routine-summary-grid">
