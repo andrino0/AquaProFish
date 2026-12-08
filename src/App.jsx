@@ -922,7 +922,7 @@ function Dashboard({ user, onSignOut }) {
 
         const reminders = [9, 14, 19].map((hour, index) => ({
           id: 920001 + index,
-          title: 'AquaProFish 🐟',
+          title: 'Lembrete do AquaProFish',
           body: 'Não esqueça de alimentar seus peixes 🐟, eles te amam!!!',
           schedule: { on: { hour, minute: 0 }, repeats: true, allowWhileIdle: true },
           extra: { aquaprofishFeedingReminder: true, reminderHour: hour }
