@@ -647,6 +647,7 @@ function Dashboard({ user, onSignOut }) {
   const [notificationHistory, setNotificationHistory] = useState(() => readStore('aquaprofishNotificationHistory-' + (user?.id || 'guest'), []));
   const [cloudAnnouncements, setCloudAnnouncements] = useState([]);
   const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
+  const [feedingRemindersEnabled, setFeedingRemindersEnabled] = useState(() => readStore('aquaprofishFeedingRemindersEnabled', true));
   // Avisos de atualização só aparecem enquanto a versão publicada for superior à instalada.
   const historyNotifications = [...cloudAnnouncements, ...notificationHistory]
     .filter(item => item.type !== 'update' || (item.version && isVersionNewer(item.version, APP_VERSION)))
@@ -890,6 +891,50 @@ function Dashboard({ user, onSignOut }) {
   useEffect(() => {
     try { localStorage.setItem('aquaprofishTaskRemindersEnabled', JSON.stringify(taskRemindersEnabled)); } catch {}
   }, [taskRemindersEnabled]);
+
+  useEffect(() => {
+    try { localStorage.setItem('aquaprofishFeedingRemindersEnabled', JSON.stringify(feedingRemindersEnabled)); } catch {}
+  }, [feedingRemindersEnabled]);
+
+  useEffect(() => {
+    if (!user?.id || !Capacitor.isNativePlatform()) return;
+    let active = true;
+    (async () => {
+      try {
+        if (!feedingRemindersEnabled) {
+          const pending = await LocalNotifications.getPending();
+          const remindersToCancel = (pending.notifications || [])
+            .filter(notification => notification.extra?.aquaprofishFeedingReminder)
+            .map(notification => ({ id: notification.id }));
+          if (remindersToCancel.length) await LocalNotifications.cancel({ notifications: remindersToCancel });
+          console.info('AquaProFish: lembretes de alimentação desativados.');
+          return;
+        }
+        let permission = await LocalNotifications.checkPermissions();
+        if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
+        if (!active || permission.display !== 'granted') return;
+
+        const pending = await LocalNotifications.getPending();
+        const oldFeedingReminders = (pending.notifications || [])
+          .filter(notification => notification.extra?.aquaprofishFeedingReminder)
+          .map(notification => ({ id: notification.id }));
+        if (oldFeedingReminders.length) await LocalNotifications.cancel({ notifications: oldFeedingReminders });
+
+        const reminders = [9, 14, 19].map((hour, index) => ({
+          id: 920001 + index,
+          title: 'AquaProFish 🐟',
+          body: 'Não esqueça de alimentar seus peixes 🐟, eles te amam!!!',
+          schedule: { on: { hour, minute: 0 }, repeats: true, allowWhileIdle: true },
+          extra: { aquaprofishFeedingReminder: true, reminderHour: hour }
+        }));
+        if (active) await LocalNotifications.schedule({ notifications: reminders });
+        console.info('AquaProFish: lembretes diários de alimentação configurados:', reminders.map(item => item.schedule.on.hour));
+      } catch (error) {
+        console.warn('AquaProFish: não foi possível configurar os lembretes de alimentação:', error);
+      }
+    })();
+    return () => { active = false; };
+  }, [user?.id, feedingRemindersEnabled]);
 
   useEffect(() => {
     if (!user?.id || !Capacitor.isNativePlatform()) return;
@@ -2298,6 +2343,12 @@ function Dashboard({ user, onSignOut }) {
                 <input type="checkbox" checked={taskRemindersEnabled} onChange={event => setTaskRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de tarefas" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
               </label>
               <p className="note">A configuração vale para este aparelho. Os avisos dependem da permissão de notificações do Android e das datas cadastradas em Rotina.</p>
+              <div className="settings-divider" style={{ borderTop: '1px solid var(--border, #294253)', margin: '10px 0' }} />
+              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '12px 0', cursor: 'pointer' }}>
+                <span><strong>Lembretes para alimentar os peixes 🐟</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Todos os dias às 09:00, 14:00 e 19:00. Você pode ativar ou desativar quando quiser.</small></span>
+                <input type="checkbox" checked={feedingRemindersEnabled} onChange={event => setFeedingRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de alimentação dos peixes" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
+              </label>
+              <p className="note">Mensagem: “Não esqueça de alimentar seus peixes 🐟, eles te amam!!!” Os avisos são programados no próprio Android e não dependem de envio manual.</p>
             </article>
             <article className="panel settings-card">
               <div className="panel-heading"><div><h3>Backup e exportação</h3><p>Tenha uma cópia dos seus registros guardada com você.</p></div><Download size={20}/></div>
