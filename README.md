@@ -57,7 +57,7 @@ O workflow **Build AquaProFish APK** gera e publica o APK mais recente quando h�
 
 - Mensagens privadas entre usuários ainda não estão implementadas.
 - O push web/PWA ainda não está integrado ao OneSignal.
-- Lembretes de tarefas ainda não são enviados automaticamente por push; as tarefas podem ser cadastradas e acompanhadas dentro do aplicativo.
+- Lembretes de tarefas e alimentação são programados localmente no Android; a alimentação pode ser lembrada diariamente às 09:00, 14:00 e 19:00.
 - A entrega de push depende da permissão do usuário e de uma inscrição ativa no OneSignal.
 
 ## Créditos
