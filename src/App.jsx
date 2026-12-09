@@ -920,7 +920,7 @@ function Dashboard({ user, onSignOut }) {
           .map(notification => ({ id: notification.id }));
         if (oldFeedingReminders.length) await LocalNotifications.cancel({ notifications: oldFeedingReminders });
 
-        const reminders = [9, 14, 19].map((hour, index) => ({
+        const reminders = [10, 16, 21].map((hour, index) => ({
           id: 920001 + index,
           title: 'Lembrete do AquaProFish',
           body: 'Não esqueça de alimentar seus peixes 🐟, eles te amam!!!',
@@ -2345,7 +2345,7 @@ function Dashboard({ user, onSignOut }) {
               <p className="note">A configuração vale para este aparelho. Os avisos dependem da permissão de notificações do Android e das datas cadastradas em Rotina.</p>
               <div className="settings-divider" style={{ borderTop: '1px solid var(--border, #294253)', margin: '10px 0' }} />
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '12px 0', cursor: 'pointer' }}>
-                <span><strong>Lembretes para alimentar os peixes 🐟</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Todos os dias às 09:00, 14:00 e 19:00. Você pode ativar ou desativar quando quiser.</small></span>
+                <span><strong>Lembretes para alimentar os peixes 🐟</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Todos os dias às 10:00, 16:00 e 21:00. Você pode ativar ou desativar quando quiser.</small></span>
                 <input type="checkbox" checked={feedingRemindersEnabled} onChange={event => setFeedingRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de alimentação dos peixes" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
               </label>
               <p className="note">Mensagem: “Não esqueça de alimentar seus peixes 🐟, eles te amam!!!” Os avisos são programados no próprio Android e não dependem de envio manual.</p>
