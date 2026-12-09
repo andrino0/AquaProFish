@@ -2351,7 +2351,6 @@ function Dashboard({ user, onSignOut }) {
                 <span><strong>Notificações de tarefas</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Quando ativados, os avisos são programados no aparelho para tarefas com data e hora.</small></span>
                 <input type="checkbox" checked={taskRemindersEnabled} onChange={event => setTaskRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de tarefas" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
               </label>
-              <p className="note">A configuração vale para este aparelho. Os avisos dependem da permissão de notificações do Android e das datas cadastradas em Rotina.</p>
               <div className="settings-divider" style={{ borderTop: '1px solid var(--border, #294253)', margin: '10px 0' }} />
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '12px 0', cursor: 'pointer' }}>
                 <span><strong>Lembretes para alimentar os peixes 🐟</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Todos os dias às 10:00, 16:00 e 21:00. Você pode ativar ou desativar quando quiser.</small></span>
@@ -2368,7 +2367,6 @@ function Dashboard({ user, onSignOut }) {
                   <input type="checkbox" checked={feedingReminderTimes[key] !== false} disabled={!feedingRemindersEnabled} onChange={event => setFeedingReminderTimes(current => ({ ...current, [key]: event.target.checked }))} aria-label={'Ativar lembrete ' + label} style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
                 </label>
               ))}
-              <p className="note">Mensagem: “Não esqueça de alimentar seus peixes 🐟, eles te amam!!!” Os avisos são programados no próprio Android e não dependem de envio manual.</p>
             </article>
             <article className="panel settings-card">
               <div className="panel-heading"><div><h3>Backup e exportação</h3><p>Tenha uma cópia dos seus registros guardada com você.</p></div><Download size={20}/></div>
