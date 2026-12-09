@@ -648,6 +648,7 @@ function Dashboard({ user, onSignOut }) {
   const [cloudAnnouncements, setCloudAnnouncements] = useState([]);
   const [taskRemindersEnabled, setTaskRemindersEnabled] = useState(() => readStore('aquaprofishTaskRemindersEnabled', true));
   const [feedingRemindersEnabled, setFeedingRemindersEnabled] = useState(() => readStore('aquaprofishFeedingRemindersEnabled', true));
+  const [feedingReminderTimes, setFeedingReminderTimes] = useState(() => readStore('aquaprofishFeedingReminderTimes', { morning: true, afternoon: true, evening: true }));
   // Avisos de atualização só aparecem enquanto a versão publicada for superior à instalada.
   const historyNotifications = [...cloudAnnouncements, ...notificationHistory]
     .filter(item => item.type !== 'update' || (item.version && isVersionNewer(item.version, APP_VERSION)))
@@ -897,6 +898,10 @@ function Dashboard({ user, onSignOut }) {
   }, [feedingRemindersEnabled]);
 
   useEffect(() => {
+    try { localStorage.setItem('aquaprofishFeedingReminderTimes', JSON.stringify(feedingReminderTimes)); } catch {}
+  }, [feedingReminderTimes]);
+
+  useEffect(() => {
     if (!user?.id || !Capacitor.isNativePlatform()) return;
     let active = true;
     (async () => {
@@ -920,8 +925,12 @@ function Dashboard({ user, onSignOut }) {
           .map(notification => ({ id: notification.id }));
         if (oldFeedingReminders.length) await LocalNotifications.cancel({ notifications: oldFeedingReminders });
 
-        const reminders = [10, 16, 21].map((hour, index) => ({
-          id: 920001 + index,
+        const reminders = [
+          { key: 'morning', hour: 10, id: 920001 },
+          { key: 'afternoon', hour: 16, id: 920002 },
+          { key: 'evening', hour: 21, id: 920003 }
+        ].filter(item => feedingReminderTimes[item.key] !== false).map(({ hour, id }) => ({
+          id,
           title: 'Lembrete do AquaProFish',
           body: 'Não esqueça de alimentar seus peixes 🐟, eles te amam!!!',
           schedule: { on: { hour, minute: 0 }, repeats: true, allowWhileIdle: true },
@@ -934,7 +943,7 @@ function Dashboard({ user, onSignOut }) {
       }
     })();
     return () => { active = false; };
-  }, [user?.id, feedingRemindersEnabled]);
+  }, [user?.id, feedingRemindersEnabled, feedingReminderTimes]);
 
   useEffect(() => {
     if (!user?.id || !Capacitor.isNativePlatform()) return;
@@ -2348,6 +2357,17 @@ function Dashboard({ user, onSignOut }) {
                 <span><strong>Lembretes para alimentar os peixes 🐟</strong><small style={{ display: 'block', opacity: .75, marginTop: 4 }}>Todos os dias às 10:00, 16:00 e 21:00. Você pode ativar ou desativar quando quiser.</small></span>
                 <input type="checkbox" checked={feedingRemindersEnabled} onChange={event => setFeedingRemindersEnabled(event.target.checked)} aria-label="Ativar lembretes de alimentação dos peixes" style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
               </label>
+              <p className="note">Escolha separadamente os horários em que deseja receber os lembretes:</p>
+              {[
+                ['morning', '10:00 — Manhã'],
+                ['afternoon', '16:00 — Tarde'],
+                ['evening', '21:00 — Noite']
+              ].map(([key, label]) => (
+                <label key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '9px 0', cursor: 'pointer' }}>
+                  <span><strong>{label}</strong></span>
+                  <input type="checkbox" checked={feedingReminderTimes[key] !== false} disabled={!feedingRemindersEnabled} onChange={event => setFeedingReminderTimes(current => ({ ...current, [key]: event.target.checked }))} aria-label={'Ativar lembrete ' + label} style={{ width: 22, height: 22, accentColor: 'var(--accent, #42c5d9)', flexShrink: 0 }}/>
+                </label>
+              ))}
               <p className="note">Mensagem: “Não esqueça de alimentar seus peixes 🐟, eles te amam!!!” Os avisos são programados no próprio Android e não dependem de envio manual.</p>
             </article>
             <article className="panel settings-card">
