@@ -9,7 +9,11 @@
     "CapacitorUpdater": {
       "appId": "br.com.aquaprofish.app",
       "defaultChannel": "production",
-      "autoUpdate": "atBackground"
+      "autoUpdate": "always",
+      "autoSplashscreen": true
+    },
+    "SplashScreen": {
+      "launchAutoHide": false
     }
   }
 }
