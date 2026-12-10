@@ -1933,7 +1933,7 @@ function Dashboard({ user, onSignOut }) {
         <div className="nav-caption">MENU PRINCIPAL</div>
         <nav>
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={section === label ? 'nav-item active' : 'nav-item'} onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <button key={label} className={section === label ? 'nav-item active' : 'nav-item'} onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}>
               <Icon size={19} /><span>{label}</span>{label === 'Comunidade' && <span className="soon-dot" />}
             </button>
           ))}
@@ -2445,7 +2445,7 @@ function Dashboard({ user, onSignOut }) {
               key={label}
               type="button"
               className={section === label ? 'floating-nav-item active' : 'floating-nav-item'}
-              onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}
+              onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }}
             >
               <Icon size={17}/><span>{label}</span>
             </button>
