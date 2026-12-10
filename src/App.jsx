@@ -15,7 +15,7 @@ import {
   Sparkles, Thermometer, Waves, X, Copy, Stethoscope, Wrench, Wallet, Camera
 } from 'lucide-react';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.1';
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || '2.1.9';
 const APK_DOWNLOAD_URL = 'https://github.com/andrino0/AquaProFish/releases/download/apk-latest/AquaProFish.apk';
 function isVersionNewer(latest, installed) {
   const parse = value => {
@@ -1121,20 +1121,13 @@ function Dashboard({ user, onSignOut }) {
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setFloatingMenuOpen(false);
     };
-    const closeOnScroll = () => setFloatingMenuOpen(false);
     document.addEventListener('pointerdown', closeOnOutside);
     document.addEventListener('keydown', closeOnEscape);
-    window.addEventListener('scroll', closeOnScroll, true);
     return () => {
       document.removeEventListener('pointerdown', closeOnOutside);
       document.removeEventListener('keydown', closeOnEscape);
-      window.removeEventListener('scroll', closeOnScroll, true);
     };
   }, [floatingMenuOpen]);
-
-  useEffect(() => {
-    setFloatingMenuOpen(false);
-  }, [section, modal, selectedSpecies]);
 
 
   useEffect(() => {
@@ -2452,7 +2445,7 @@ function Dashboard({ user, onSignOut }) {
               key={label}
               type="button"
               className={section === label ? 'floating-nav-item active' : 'floating-nav-item'}
-              onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}
+              onClick={() => { setSection(label); setMobileMenu(false); }}
             >
               <Icon size={17}/><span>{label}</span>
             </button>
