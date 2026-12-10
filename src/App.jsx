@@ -2445,7 +2445,7 @@ function Dashboard({ user, onSignOut }) {
               key={label}
               type="button"
               className={section === label ? 'floating-nav-item active' : 'floating-nav-item'}
-              onClick={() => { setSection(label); setMobileMenu(false); }}
+              onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}
             >
               <Icon size={17}/><span>{label}</span>
             </button>
