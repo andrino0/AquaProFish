@@ -163,7 +163,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa capim', latin: 'Ctenopharyngodon idella',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Grass%20carp%2001.jpg?width=900', photoCredit: 'USFWS · Wikimedia Commons · domínio público',
+    image: '/carpa-capim.jpg', photoCredit: 'USFWS · Wikimedia Commons · domínio público',
     summary: 'Carpa herbívora utilizada em sistemas de piscicultura e, sob manejo, no controle de vegetação aquática.',
     origin: 'Leste da Ásia; introduzida em diferentes países para aquicultura.',
     size: 'Pode atingir grande porte, frequentemente acima de 60 cm.',
@@ -197,7 +197,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia vermelha', latin: 'Oreochromis spp. (linhagens híbridas)',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rednilejf22.JPG?width=900', photoCredit: 'Ramon FVelasquez · CC BY-SA 3.0 · Wikimedia Commons · Red Nile Tilapia',
+    image: '/tilapia-vermelha.jpg', photoCredit: 'Ramon FVelasquez · CC BY-SA 3.0 · Wikimedia Commons · Red Nile Tilapia',
     summary: 'Nome usado para diferentes linhagens e híbridos de coloração avermelhada, cultivados para produção de alimento e também em sistemas de criação especializados.',
     origin: 'Linhagens desenvolvidas por seleção e cruzamentos de tilápias; a composição genética varia conforme o fornecedor.',
     size: 'O porte de abate depende da linhagem, temperatura, alimentação, densidade e tempo de cultivo.',
@@ -249,7 +249,7 @@ const speciesGuide = [
   },
   {
     name: 'Linguado', latin: 'Paralichthys orbignyanus',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Paralichthys%20orbignyanus.jpg?width=900', photoCredit: 'Wikimedia Commons · Paralichthys orbignyanus',
+    image: '/linguado.jpg', photoCredit: 'Wikimedia Commons · Paralichthys orbignyanus',
     summary: 'Peixe achatado de fundo, de interesse comercial no estuário do Prata e na costa do Atlântico Sul.',
     origin: 'Atlântico Sul ocidental, incluindo águas costeiras e estuarinas do Brasil, Uruguai e Argentina.',
     size: 'O porte varia conforme idade, ambiente e espécie.',
@@ -267,7 +267,7 @@ const speciesGuide = [
   ,
   {
     name: 'Peixe-rei', latin: 'Odontesthes bonariensis',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Odontesthes%20bonariensis.JPG?width=900', photoCredit: 'CHUCAO · CC BY-SA 3.0 · Wikimedia Commons',
+    image: '/peixe-rei.jpg', photoCredit: 'CHUCAO · CC BY-SA 3.0 · Wikimedia Commons',
     summary: 'Peixe nativo de água doce e salobra, conhecido na região Sul e importante na pesca de lagoas e ambientes associados.',
     origin: 'Bacia do Prata e sistemas lagunares do Sul do Brasil e Uruguai.',
     size: 'Porte variável; pode alcançar tamanho de interesse para pesca e consumo.',
@@ -284,7 +284,7 @@ const speciesGuide = [
   },
   {
     name: 'Traíra', latin: 'Hoplias malabaricus',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hoplias_malabaricus.jpg?width=900', photoCredit: 'Wikimedia Commons · Hoplias malabaricus',
+    image: '/traira.jpg', photoCredit: 'Wikimedia Commons · Hoplias malabaricus',
     summary: 'Peixe predador nativo, comum em arroios, banhados, lagoas e açudes de água doce.',
     origin: 'América do Sul, incluindo a região Sul do Brasil e o Uruguai.',
     size: 'Pode ultrapassar 40 cm; o porte depende do ambiente e da disponibilidade de alimento.',
@@ -301,7 +301,7 @@ const speciesGuide = [
   },
   {
     name: 'Pintado / Mandi', latin: 'Pimelodus maculatus',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pimelodus_maculatus.jpg?width=900', photoCredit: 'Wikimedia Commons · Pimelodus maculatus',
+    image: '/pintado.jpg', photoCredit: 'Wikimedia Commons · Pimelodus maculatus',
     summary: 'Bagre nativo de água doce, conhecido também como mandi-pintado, encontrado em rios e arroios.',
     origin: 'Bacias do Paraná, Paraguai e Uruguai e outros sistemas da América do Sul.',
     size: 'Geralmente de porte médio; tamanho varia conforme a população e o ambiente.',
@@ -318,7 +318,7 @@ const speciesGuide = [
   },
   {
     name: 'Cará', latin: 'Geophagus brasiliensis',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Geophagus_brasiliensis.jpg?width=900', photoCredit: 'Wikimedia Commons · Geophagus brasiliensis',
+    image: '/cara.jpg', photoCredit: 'Wikimedia Commons · Geophagus brasiliensis',
     summary: 'Ciclídeo nativo de água doce, comum em lagoas, arroios e ambientes de águas calmas do Sul.',
     origin: 'Leste e Sul do Brasil e bacias costeiras próximas, com ocorrência em sistemas da região Sul.',
     size: 'Em geral pode alcançar cerca de 15–20 cm, conforme ambiente e população.',
