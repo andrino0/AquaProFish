@@ -908,3 +908,20 @@ button:disabled {
   opacity: .58;
   cursor: not-allowed;
 }
+
+
+/* Menu flutuante AquaProFish */
+.floating-nav{display:none}
+@media(max-width:760px){
+  .floating-nav{display:block;position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom, 0px));z-index:60}
+  .floating-nav-trigger{width:58px;height:58px;border:1px solid #55d9e9;border-radius:50%;display:grid;place-items:center;color:#f2fdff;background:linear-gradient(145deg,#087f9f,#07516f);box-shadow:0 8px 26px #0008,0 0 0 5px #28b9d522;transition:transform .18s ease,filter .18s ease}
+  .floating-nav-trigger:active{transform:scale(.94)}
+  .floating-nav-trigger.is-open{background:linear-gradient(145deg,#12617b,#0b354d);transform:rotate(90deg)}
+  .floating-nav-panel{position:absolute;right:0;bottom:72px;width:min(292px,calc(100vw - 36px));max-height:min(66vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid #24617a;border-radius:17px;background:linear-gradient(160deg,#102f43,#081a29 78%);box-shadow:0 16px 42px #000b;display:grid;gap:4px;animation:floatingNavIn .16s ease-out}
+  .floating-nav-heading{padding:7px 10px 9px;color:#58d5e7;font-size:9px;font-weight:800;letter-spacing:1.5px}
+  .floating-nav-item{width:100%;min-height:42px;border:0;border-radius:10px;padding:9px 11px;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;color:#b4cad7;font-size:12px;font-weight:600}
+  .floating-nav-item svg{flex:0 0 auto;color:#54cde0}
+  .floating-nav-item.active{background:linear-gradient(90deg,#0d526d,#103c57);color:#e8fbff;box-shadow:inset 3px 0 #42d0e3}
+  .floating-nav-item:active{background:#16445c}
+}
+@keyframes floatingNavIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
