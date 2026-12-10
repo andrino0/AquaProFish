@@ -1,7 +1,7 @@
 {
   "name": "aquapro-fish",
   "private": true,
-  "version": "2.1.9",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,6 +21,7 @@
     "@onesignal/capacitor-plugin": "^1.2.3",
     "@capgo/capacitor-updater": "lts-v7",
     "@capacitor/status-bar": "^7.0.1",
+    "@capacitor/splash-screen": "^7.0.1",
     "@capacitor/local-notifications": "^7.0.1"
   },
   "devDependencies": {
