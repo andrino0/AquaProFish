@@ -1110,6 +1110,32 @@ function Dashboard({ user, onSignOut }) {
   const [modal, setModal] = useState('');
   const [form, setForm] = useState({});
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [floatingMenuOpen, setFloatingMenuOpen] = useState(false);
+  const floatingMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!floatingMenuOpen) return;
+    const closeOnOutside = (event) => {
+      if (!floatingMenuRef.current?.contains(event.target)) setFloatingMenuOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setFloatingMenuOpen(false);
+    };
+    const closeOnScroll = () => setFloatingMenuOpen(false);
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('scroll', closeOnScroll, true);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('scroll', closeOnScroll, true);
+    };
+  }, [floatingMenuOpen]);
+
+  useEffect(() => {
+    setFloatingMenuOpen(false);
+  }, [section, modal, selectedSpecies]);
+
 
   useEffect(() => {
     // Marca a entrada atual sem criar uma tela extra no histórico.
@@ -2417,6 +2443,31 @@ function Dashboard({ user, onSignOut }) {
         {!Capacitor.isNativePlatform() && <div className="footer-download-wrap"><PWAInstallButton variant="footer" /></div>}
         <footer className="footer"><span className="footer-brand">AquaProFish · Gestão • Criação • Comunidade</span>{Capacitor.isNativePlatform() && <span className="footer-version">Versão do app: <strong>{APP_VERSION}</strong></span>}<span className="footer-developer">Desenvolvedor: <strong>Andrino Morales Botelho</strong></span><span>© 2026 AquaProFish. Todos os direitos reservados.</span></footer>
       </main>
+
+      <div className="floating-nav" ref={floatingMenuRef}>
+        {floatingMenuOpen && <nav className="floating-nav-panel" aria-label="Atalhos de navegação">
+          <div className="floating-nav-heading">NAVEGAÇÃO RÁPIDA</div>
+          {navItems.map(({ label, icon: Icon }) => (
+            <button
+              key={label}
+              type="button"
+              className={section === label ? 'floating-nav-item active' : 'floating-nav-item'}
+              onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}
+            >
+              <Icon size={17}/><span>{label}</span>
+            </button>
+          ))}
+        </nav>}
+        <button
+          type="button"
+          className={`floating-nav-trigger ${floatingMenuOpen ? 'is-open' : ''}`}
+          aria-label={floatingMenuOpen ? 'Fechar menu flutuante' : 'Abrir menu flutuante'}
+          aria-expanded={floatingMenuOpen}
+          onClick={() => setFloatingMenuOpen(value => !value)}
+        >
+          {floatingMenuOpen ? <X size={23}/> : <Menu size={23}/>}
+        </button>
+      </div>
 
       {mobileMenu && <button className="mobile-scrim" onClick={() => setMobileMenu(false)} aria-label="Fechar menu"/>}
 
