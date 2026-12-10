@@ -53,7 +53,7 @@ const taskCategories = [
 const speciesGuide = [
   {
     name: 'Guppy', latin: 'Poecilia reticulata',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/guppy-g2-ai-small.webp', photoCredit: 'Imagem ilustrativa criada para o AquaProFish',
+    image: './guppy-g2-ai-small.webp', photoCredit: 'Imagem ilustrativa criada para o AquaProFish',
     summary: 'Pequeno vivíparo, ativo e famoso pela variedade de cores e caudas.',
     origin: 'América do Sul e Caribe; ocorre naturalmente em diferentes ambientes de água doce.',
     size: 'Machos geralmente 2–3 cm; fêmeas podem chegar a cerca de 5–6 cm.',
@@ -68,7 +68,7 @@ const speciesGuide = [
   },
   {
     name: 'Betta', latin: 'Betta splendens',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/betta-b3-ai-small.webp', photoCredit: 'Imagem ilustrativa criada para o AquaProFish',
+    image: './betta-b3-ai-small.webp', photoCredit: 'Imagem ilustrativa criada para o AquaProFish',
     summary: 'Peixe labirintídeo conhecido pelas cores, nadadeiras e comportamento territorial.',
     origin: 'Sudeste Asiático, especialmente Tailândia e regiões próximas; habita águas rasas e lentas.',
     size: 'Em geral 5–7 cm, sem contar variações de nadadeiras.',
@@ -83,7 +83,7 @@ const speciesGuide = [
   },
   {
     name: 'Platy', latin: 'Xiphophorus maculatus',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/plati-p1-wagtail.jpg', photoCredit: 'Fred quatro14 brazil · domínio público · Wikimedia Commons',
+    image: './plati-p1-wagtail.jpg', photoCredit: 'Fred quatro14 brazil · domínio público · Wikimedia Commons',
     summary: 'Vivíparo sociável, resistente e disponível em muitas cores.',
     origin: 'América Central, em águas doces e ambientes de correnteza fraca.',
     size: 'Cerca de 4–6 cm.',
@@ -98,7 +98,7 @@ const speciesGuide = [
   },
   {
     name: 'Espada', latin: 'Xiphophorus hellerii',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/espada-e1-vermelho.jpg', photoCredit: 'Wojciech J. Płuciennik · CC BY-SA 4.0 · Wikimedia Commons',
+    image: './espada-e1-vermelho.jpg', photoCredit: 'Wojciech J. Płuciennik · CC BY-SA 4.0 · Wikimedia Commons',
     summary: 'Vivíparo ativo; o macho costuma apresentar uma extensão em forma de espada na cauda.',
     origin: 'México e América Central, em rios e águas doces variadas.',
     size: 'Geralmente 8–12 cm; machos podem parecer maiores por causa da extensão caudal.',
@@ -113,7 +113,7 @@ const speciesGuide = [
   },
   {
     name: 'Molinésia', latin: 'Poecilia sphenops',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/molin%C3%A9sia-m3-gold-dust.jpg', photoCredit: 'Marrabbio · CC BY-SA 3.0 · Wikimedia Commons',
+    image: './molin%C3%A9sia-m3-gold-dust.jpg', photoCredit: 'Marrabbio · CC BY-SA 3.0 · Wikimedia Commons',
     summary: 'Vivíparo robusto, com grande variedade de formas e cores.',
     origin: 'México e América Central; algumas populações vivem em águas com diferentes níveis de salinidade.',
     size: 'Em geral 6–10 cm, dependendo da variedade e da linhagem.',
@@ -129,7 +129,7 @@ const speciesGuide = [
   ,
   {
     name: 'Carpa comum', latin: 'Cyprinus carpio',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/carpa-comum-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
+    image: './carpa-comum-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Espécie de água doce importante na piscicultura, criada para produção de alimento e também em viveiros.',
     origin: 'Originária da Eurásia; introduzida e cultivada em diversas regiões do mundo.',
     size: 'Pode ultrapassar 60 cm e vários quilos em condições favoráveis.',
@@ -146,7 +146,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/carpa-koi-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
+    image: './carpa-koi-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
     origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
     size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
@@ -163,7 +163,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa capim', latin: 'Ctenopharyngodon idella',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/carpa-capim.jpg', photoCredit: 'USFWS · Wikimedia Commons · domínio público',
+    image: './carpa-capim.jpg', photoCredit: 'USFWS · Wikimedia Commons · domínio público',
     summary: 'Carpa herbívora utilizada em sistemas de piscicultura e, sob manejo, no controle de vegetação aquática.',
     origin: 'Leste da Ásia; introduzida em diferentes países para aquicultura.',
     size: 'Pode atingir grande porte, frequentemente acima de 60 cm.',
@@ -180,7 +180,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia-do-nilo', latin: 'Oreochromis niloticus',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/tilapia-nilo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
+    image: './tilapia-nilo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Uma das espécies mais importantes da piscicultura de água doce, criada para produção de carne em caixas d’água adaptadas, tanques e viveiros.',
     origin: 'Originária da África; amplamente cultivada em sistemas aquícolas de diversas regiões, inclusive no Brasil.',
     size: 'Em cultivo, o tamanho de abate varia conforme linhagem, duração do ciclo, alimentação e manejo; pode alcançar grande porte.',
@@ -197,7 +197,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia vermelha', latin: 'Oreochromis spp. (linhagens híbridas)',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/tilapia-vermelha.jpg', photoCredit: 'Ramon FVelasquez · CC BY-SA 3.0 · Wikimedia Commons · Red Nile Tilapia',
+    image: './tilapia-vermelha.jpg', photoCredit: 'Ramon FVelasquez · CC BY-SA 3.0 · Wikimedia Commons · Red Nile Tilapia',
     summary: 'Nome usado para diferentes linhagens e híbridos de coloração avermelhada, cultivados para produção de alimento e também em sistemas de criação especializados.',
     origin: 'Linhagens desenvolvidas por seleção e cruzamentos de tilápias; a composição genética varia conforme o fornecedor.',
     size: 'O porte de abate depende da linhagem, temperatura, alimentação, densidade e tempo de cultivo.',
@@ -215,7 +215,7 @@ const speciesGuide = [
   ,
   {
     name: 'Bagre / Jundiá', latin: 'Rhamdia quelen',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/bagre-jundia-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
+    image: './bagre-jundia-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Peixe de fundo de água doce nativo da América do Sul, conhecido no Sul do Brasil como jundiá e valorizado para consumo.',
     origin: 'Bacias hidrográficas da América do Sul, incluindo a região Sul do Brasil e áreas do Uruguai.',
     size: 'Pode atingir porte comercial; o tamanho depende da população, alimentação e sistema de criação.',
@@ -232,7 +232,7 @@ const speciesGuide = [
   },
   {
     name: 'Cascudo', latin: 'Hypostomus spp.',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/cascudo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
+    image: './cascudo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Peixe de fundo com placas ósseas e boca adaptada à sucção. O nome cascudo abrange diversas espécies.',
     origin: 'América do Sul; diferentes espécies ocorrem em rios e arroios da região.',
     size: 'Varia muito conforme a espécie; algumas permanecem pequenas e outras atingem grande porte.',
@@ -249,7 +249,7 @@ const speciesGuide = [
   },
   {
     name: 'Linguado', latin: 'Paralichthys orbignyanus',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/linguado.jpg', photoCredit: 'Wikimedia Commons · Paralichthys orbignyanus',
+    image: './linguado.jpg', photoCredit: 'Wikimedia Commons · Paralichthys orbignyanus',
     summary: 'Peixe achatado de fundo, de interesse comercial no estuário do Prata e na costa do Atlântico Sul.',
     origin: 'Atlântico Sul ocidental, incluindo águas costeiras e estuarinas do Brasil, Uruguai e Argentina.',
     size: 'O porte varia conforme idade, ambiente e espécie.',
@@ -267,7 +267,7 @@ const speciesGuide = [
   ,
   {
     name: 'Peixe-rei', latin: 'Odontesthes bonariensis',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/peixe-rei.jpg', photoCredit: 'CHUCAO · CC BY-SA 3.0 · Wikimedia Commons',
+    image: './peixe-rei.jpg', photoCredit: 'CHUCAO · CC BY-SA 3.0 · Wikimedia Commons',
     summary: 'Peixe nativo de água doce e salobra, conhecido na região Sul e importante na pesca de lagoas e ambientes associados.',
     origin: 'Bacia do Prata e sistemas lagunares do Sul do Brasil e Uruguai.',
     size: 'Porte variável; pode alcançar tamanho de interesse para pesca e consumo.',
@@ -284,7 +284,7 @@ const speciesGuide = [
   },
   {
     name: 'Traíra', latin: 'Hoplias malabaricus',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/traira.jpg', photoCredit: 'Wikimedia Commons · Hoplias malabaricus',
+    image: './traira.jpg', photoCredit: 'Wikimedia Commons · Hoplias malabaricus',
     summary: 'Peixe predador nativo, comum em arroios, banhados, lagoas e açudes de água doce.',
     origin: 'América do Sul, incluindo a região Sul do Brasil e o Uruguai.',
     size: 'Pode ultrapassar 40 cm; o porte depende do ambiente e da disponibilidade de alimento.',
@@ -301,7 +301,7 @@ const speciesGuide = [
   },
   {
     name: 'Pintado / Mandi', latin: 'Pimelodus maculatus',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/pintado.jpg', photoCredit: 'Wikimedia Commons · Pimelodus maculatus',
+    image: './pintado.jpg', photoCredit: 'Wikimedia Commons · Pimelodus maculatus',
     summary: 'Bagre nativo de água doce, conhecido também como mandi-pintado, encontrado em rios e arroios.',
     origin: 'Bacias do Paraná, Paraguai e Uruguai e outros sistemas da América do Sul.',
     size: 'Geralmente de porte médio; tamanho varia conforme a população e o ambiente.',
@@ -318,7 +318,7 @@ const speciesGuide = [
   },
   {
     name: 'Cará', latin: 'Geophagus brasiliensis',
-    image: 'https://raw.githubusercontent.com/andrino0/AquaProFish/main/public/cara.jpg', photoCredit: 'Wikimedia Commons · Geophagus brasiliensis',
+    image: './cara.jpg', photoCredit: 'Wikimedia Commons · Geophagus brasiliensis',
     summary: 'Ciclídeo nativo de água doce, comum em lagoas, arroios e ambientes de águas calmas do Sul.',
     origin: 'Leste e Sul do Brasil e bacias costeiras próximas, com ocorrência em sistemas da região Sul.',
     size: 'Em geral pode alcançar cerca de 15–20 cm, conforme ambiente e população.',
