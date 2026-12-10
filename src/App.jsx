@@ -1256,6 +1256,11 @@ function Dashboard({ user, onSignOut }) {
   function openTankDetail(tank) {
     setSelectedTankId(tank.id);
     setSection('Detalhe do aquário');
+    requestAnimationFrame(() => {
+      document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelector('.main-area')?.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   function editTank(tank) {
