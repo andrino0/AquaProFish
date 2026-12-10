@@ -129,7 +129,7 @@ const speciesGuide = [
   ,
   {
     name: 'Carpa comum', latin: 'Cyprinus carpio',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cyprinus%20carpio.jpg?width=900', photoCredit: 'Dezidor · Wikimedia Commons · licença indicada na página do arquivo',
+    image: '/carpa-comum-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Espécie de água doce importante na piscicultura, criada para produção de alimento e também em viveiros.',
     origin: 'Originária da Eurásia; introduzida e cultivada em diversas regiões do mundo.',
     size: 'Pode ultrapassar 60 cm e vários quilos em condições favoráveis.',
@@ -146,7 +146,7 @@ const speciesGuide = [
   },
   {
     name: 'Carpa koi', latin: 'Cyprinus carpio (variedade ornamental)',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Carpa%20Koi%20(Cyprinus%20carpio).jpg?width=900', photoCredit: 'Bramans · CC BY-SA 4.0 · Wikimedia Commons',
+    image: '/file_00000000c820820ea05dc4ac88d53869.png', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Variedade ornamental da carpa comum, selecionada por cores e padrões; cresce bastante e vive por muitos anos.',
     origin: 'Desenvolvida por seleção e criação ornamental no Japão a partir da carpa comum.',
     size: 'Frequentemente 50–80 cm quando adulta; alguns exemplares crescem mais.',
@@ -180,7 +180,7 @@ const speciesGuide = [
   },
   {
     name: 'Tilápia-do-nilo', latin: 'Oreochromis niloticus',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tilapia%20oreochromis%20niloticus%20fish.jpg?width=900', photoCredit: 'Wikimedia Commons · Tilápia-do-Nilo',
+    image: '/tilapia-nilo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Uma das espécies mais importantes da piscicultura de água doce, criada para produção de carne em caixas d’água adaptadas, tanques e viveiros.',
     origin: 'Originária da África; amplamente cultivada em sistemas aquícolas de diversas regiões, inclusive no Brasil.',
     size: 'Em cultivo, o tamanho de abate varia conforme linhagem, duração do ciclo, alimentação e manejo; pode alcançar grande porte.',
@@ -215,7 +215,7 @@ const speciesGuide = [
   ,
   {
     name: 'Bagre / Jundiá', latin: 'Rhamdia quelen',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bagre%20negro%20o%20jundi%C3%A1.jpg?width=900', photoCredit: 'Wikimedia Commons · Bagre negro o jundiá',
+    image: '/bagre-jundia-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Peixe de fundo de água doce nativo da América do Sul, conhecido no Sul do Brasil como jundiá e valorizado para consumo.',
     origin: 'Bacias hidrográficas da América do Sul, incluindo a região Sul do Brasil e áreas do Uruguai.',
     size: 'Pode atingir porte comercial; o tamanho depende da população, alimentação e sistema de criação.',
@@ -232,7 +232,7 @@ const speciesGuide = [
   },
   {
     name: 'Cascudo', latin: 'Hypostomus spp.',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Common%20pleco%28Hypostomus%20plecostomus%29%20%2864331%29.jpg?width=900', photoCredit: 'Motu purkait · Wikimedia Commons · CC BY-SA 3.0',
+    image: '/cascudo-padrao.jpg', photoCredit: 'Imagem própria do Guia AquaProFish',
     summary: 'Peixe de fundo com placas ósseas e boca adaptada à sucção. O nome cascudo abrange diversas espécies.',
     origin: 'América do Sul; diferentes espécies ocorrem em rios e arroios da região.',
     size: 'Varia muito conforme a espécie; algumas permanecem pequenas e outras atingem grande porte.',
