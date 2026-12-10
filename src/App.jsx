@@ -1933,7 +1933,7 @@ function Dashboard({ user, onSignOut }) {
         <div className="nav-caption">MENU PRINCIPAL</div>
         <nav>
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={section === label ? 'nav-item active' : 'nav-item'} onClick={() => { setSection(label); setMobileMenu(false); }}>
+            <button key={label} className={section === label ? 'nav-item active' : 'nav-item'} onClick={() => { setSection(label); setMobileMenu(false); setFloatingMenuOpen(false); }}>
               <Icon size={19} /><span>{label}</span>{label === 'Comunidade' && <span className="soon-dot" />}
             </button>
           ))}
