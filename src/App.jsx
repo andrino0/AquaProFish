@@ -2033,7 +2033,7 @@ function Dashboard({ user, onSignOut }) {
             </section>
             <section className="panel page-panel">
               <div className="panel-heading"><div><h3><Fish size={18}/> Peixes deste aquário</h3><p>{selectedTankFish.length} cadastro(s)</p></div></div>
-              {selectedTankFish.length ? <div className="fish-table">{selectedTankFish.map(fish => <div className="table-row" key={fish.id}><div className="fish-name"><div className="fish-avatar"><Fish size={17}/></div><strong>{fish.name}</strong></div><span>{fish.species}</span><strong>{fish.count} un.</strong></div>)}</div> : <Empty title="Nenhum peixe vinculado" text="Cadastre peixes e associe-os a este aquário para vê-los aqui."/>}
+              {selectedTankFish.length ? <div className="fish-table">{selectedTankFish.map(fish => <div className="table-row" key={fish.id}><div className="fish-name"><div className="fish-avatar"><Fish size={17}/></div><strong>{fish.name}</strong></div><span>{fish.species}</span><div className="fish-count-actions"><strong>{fish.count} un.</strong><button type="button" className="text-button" onClick={() => editFish(fish)}><Pencil size={14}/> Editar</button></div></div>)}</div> : <Empty title="Nenhum peixe vinculado" text="Cadastre peixes e associe-os a este aquário para vê-los aqui."/>}
             </section>
             <section className="panel page-panel">
               <div className="panel-heading"><div><h3><CalendarDays size={18}/> Cuidados e tarefas</h3><p>Rotinas associadas a este aquário</p></div><button type="button" className="text-button" onClick={() => setSection('Rotina')}>Abrir rotina <ChevronRight size={15}/></button></div>
